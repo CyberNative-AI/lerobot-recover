@@ -1,0 +1,353 @@
+test_control_regular_files_listed (test_guards.DatasetInputs.test_control_regular_files_listed) ... ok
+test_link_out_of_dataset_refused (test_guards.DatasetInputs.test_link_out_of_dataset_refused) ... ok
+test_checker_refuses_existing_work (test_guards.KitScratch.test_checker_refuses_existing_work) ... ok
+test_checker_refuses_work_containing_crashed (test_guards.KitScratch.test_checker_refuses_work_containing_crashed) ... ok
+test_checker_refuses_work_inside_crashed (test_guards.KitScratch.test_checker_refuses_work_inside_crashed) ... ok
+test_control_checker_creates_new_work (test_guards.KitScratch.test_control_checker_creates_new_work) ... ok
+test_control_move5_runner_uses_the_one_copy (test_guards.KitScratch.test_control_move5_runner_uses_the_one_copy) ... ok
+test_move5_runner_stops_without_exactly_one_copy (test_guards.KitScratch.test_move5_runner_stops_without_exactly_one_copy) ... FAIL
+test_runner_refuses_existing_out (test_guards.KitScratch.test_runner_refuses_existing_out) ... ok
+test_control_sibling_out_passes_placement (test_guards.OutputPlacement.test_control_sibling_out_passes_placement) ... lerobot_recover 0.2.0: /tmp/tmplwbw4iy4/ds
+ok
+test_control_tmpdir_probe_is_visible (test_guards.OutputPlacement.test_control_tmpdir_probe_is_visible)
+Control: the same snapshot sees a temp-dir probe (CPython's gettempdir) inside the dataset. ... ok
+test_dry_run_out_inside_source (test_guards.OutputPlacement.test_dry_run_out_inside_source) ... ok
+test_leftover_scratch_refused (test_guards.OutputPlacement.test_leftover_scratch_refused) ... lerobot_recover 0.2.0: /tmp/tmpcus9s_n3/ds
+FAIL
+test_missing_out_parent_refused (test_guards.OutputPlacement.test_missing_out_parent_refused)
+--out under a directory that does not exist: refused with and without --dry-run, and the ... lerobot_recover 0.2.0: /tmp/tmp6md257oa/ds
+FAIL
+test_out_contains_source (test_guards.OutputPlacement.test_out_contains_source) ... ok
+test_out_deeper_inside_source (test_guards.OutputPlacement.test_out_deeper_inside_source) ... ok
+test_out_inside_source (test_guards.OutputPlacement.test_out_inside_source) ... ok
+test_out_is_source (test_guards.OutputPlacement.test_out_is_source) ... ok
+test_out_through_link_into_source (test_guards.OutputPlacement.test_out_through_link_into_source) ... ok
+test_tempdir_restored_after_main (test_guards.OutputPlacement.test_tempdir_restored_after_main) ... ERROR
+test_tmpdir_inside_source_not_probed (test_guards.OutputPlacement.test_tmpdir_inside_source_not_probed)
+Fresh process, TMPDIR inside the dataset: nothing in the dataset is created, removed or ... FAIL
+test_bash_round_trip (test_guards.ResumeHint.test_bash_round_trip) ... ERROR
+test_control_unquoted_path_splits (test_guards.ResumeHint.test_control_unquoted_path_splits) ... ok
+test_shlex_round_trip (test_guards.ResumeHint.test_shlex_round_trip) ... ERROR
+test_control_private_file_accepted (test_guards.VideoCopyOptIn.test_control_private_file_accepted) ... ok
+test_group_writable_file_refused (test_guards.VideoCopyOptIn.test_group_writable_file_refused) ... FAIL
+test_link_refused (test_guards.VideoCopyOptIn.test_link_refused) ... ok
+test_missing_refused (test_guards.VideoCopyOptIn.test_missing_refused) ... ok
+test_nothing_named_nothing_used (test_guards.VideoCopyOptIn.test_nothing_named_nothing_used) ... ok
+test_other_writable_file_refused (test_guards.VideoCopyOptIn.test_other_writable_file_refused) ... FAIL
+test_private_directory_refused (test_guards.VideoCopyOptIn.test_private_directory_refused) ... FAIL
+test_replaced_after_check_not_read (test_guards.VideoCopyOptIn.test_replaced_after_check_not_read)
+The named file is replaced by another file right after its owner/mode/type check (hook on ... FAIL
+test_shared_directory_refused (test_guards.VideoCopyOptIn.test_shared_directory_refused) ... FAIL
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]Map: 100%|██████████| 5/5 [00:00<00:00, 1007.08 examples/s]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 76
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 128 / 96 / 10 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]Map: 100%|██████████| 5/5 [00:00<00:00, 1429.84 examples/s]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 76
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 128 / 96 / 10 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+[mp4 @ 0x23ee9180] Starting second pass: moving the moov atom to the beginning of the file
+[mp4 @ 0x20a7c5c0] Starting second pass: moving the moov atom to the beginning of the file
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+test_check_refuses_data_template_outside (test_local_check.LayoutAndScratch.test_check_refuses_data_template_outside) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+FAIL
+test_check_refuses_link_out (test_local_check.LayoutAndScratch.test_check_refuses_link_out) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+FAIL
+test_check_refuses_video_template_outside (test_local_check.LayoutAndScratch.test_check_refuses_video_template_outside) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+FAIL
+test_control_check_passes_with_default_templates (test_local_check.LayoutAndScratch.test_control_check_passes_with_default_templates) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_control_torch_cache_write_is_visible (test_local_check.LayoutAndScratch.test_control_torch_cache_write_is_visible)
+Control: with the same environment, torch's own cache-dir setup (what importing and ... ok
+test_fresh_process_tmpdir_in_source_and_quoted_out (test_local_check.LayoutAndScratch.test_fresh_process_tmpdir_in_source_and_quoted_out)
+New Python process, real environment, TMPDIR inside the dataset: neither --dry-run nor a ... FAIL
+test_input_templates_outside_not_carried (test_local_check.LayoutAndScratch.test_input_templates_outside_not_carried) ... lerobot_recover 0.2.0: /tmp/tmp8jgksc80/tmpl-src
+info.json says 2 episodes, 10 frames
+  data/chunk-000/file-000.parquet: intact
+  complete episodes in data files: 2
+  videos/observation.images.cam/chunk-000/file-000.mp4: ok, 10 frames
+  meta/episodes/chunk-000/file-000.parquet: intact, 2 rows
+  videos/observation.images.cam/chunk-000/file-000.mp4: ok, 10 frames
+kept 2 episodes (10 frames) in /tmp/tmp8jgksc80/tmpl-out
+episode stats: 2 original, 0 recomputed
+not copied (left in the original directory): images/
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+check: 2 episodes, 10 frames; first and last frame of every episode read
+to continue recording: lerobot-record ... --dataset.root=/tmp/tmp8jgksc80/tmpl-out --resume=true --dataset.push_to_hub=false
+FAIL
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]Map: 100%|██████████| 5/5 [00:00<00:00, 1027.56 examples/s]
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]Map: 100%|██████████| 5/5 [00:00<00:00, 1148.43 examples/s]
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+test_fallback_branch_data (test_local_check.LocalOnlyCheck.test_fallback_branch_data) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_fallback_branch_metadata (test_local_check.LocalOnlyCheck.test_fallback_branch_metadata) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_hub_fallbacks_restored_after_check (test_local_check.LocalOnlyCheck.test_hub_fallbacks_restored_after_check) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_intact_dataset_checks_locally (test_local_check.LocalOnlyCheck.test_intact_dataset_checks_locally) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_missing_data_file (test_local_check.LocalOnlyCheck.test_missing_data_file) ... ok
+test_missing_episode_metadata (test_local_check.LocalOnlyCheck.test_missing_episode_metadata) ... ok
+test_concat_script_named_mp4_not_followed (test_local_check.PinnedReader.test_concat_script_named_mp4_not_followed) ... [mpeg4 @ 0x20f0c880] too many threads/slices (4), reducing to 3
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x20a9c940] moov atom not found
+ok
+test_control_real_mp4_reads (test_local_check.PinnedReader.test_control_real_mp4_reads) ... [mpeg4 @ 0x27c23440] too many threads/slices (4), reducing to 3
+ok
+test_playlist_named_mp4_not_followed (test_local_check.PinnedReader.test_playlist_named_mp4_not_followed) ... [mpeg4 @ 0x27c23440] too many threads/slices (4), reducing to 3
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x20a9c940] moov atom not found
+ok
+test_control_one_matching_copy_used (test_local_check.VideoCopyChoice.test_control_one_matching_copy_used) ... [mpeg4 @ 0x27c23440] too many threads/slices (4), reducing to 3
+ok
+test_two_matching_copies_refused (test_local_check.VideoCopyChoice.test_two_matching_copies_refused) ... [mpeg4 @ 0x27c23440] too many threads/slices (4), reducing to 3
+FAIL
+test_dictionary_fallback (test_pqfooter.TestRebuild.test_dictionary_fallback) ... ok
+test_episodes_like (test_pqfooter.TestRebuild.test_episodes_like) ... ok
+test_multipage_chunks (test_pqfooter.TestRebuild.test_multipage_chunks) ... ok
+test_thrift_roundtrip (test_pqfooter.TestRebuild.test_thrift_roundtrip) ... ok
+test_uncompressed_and_zstd (test_pqfooter.TestRebuild.test_uncompressed_and_zstd) ... ok
+
+======================================================================
+ERROR: test_tempdir_restored_after_main (test_guards.OutputPlacement.test_tempdir_restored_after_main)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 128, in test_tempdir_restored_after_main
+    old, old_env = tempfile.tempdir, {k: os.environ.get(k) for k in lr.SCRATCH_ENV}
+                                                                    ^^^^^^^^^^^^^^
+AttributeError: module 'lerobot_recover' has no attribute 'SCRATCH_ENV'
+
+======================================================================
+ERROR: test_bash_round_trip (test_guards.ResumeHint.test_bash_round_trip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 285, in test_bash_round_trip
+    tok = lr.resume_hint(Path(p)).split(" --resume")[0].split("... ", 1)[1]
+          ^^^^^^^^^^^^^^
+AttributeError: module 'lerobot_recover' has no attribute 'resume_hint'
+
+======================================================================
+ERROR: test_shlex_round_trip (test_guards.ResumeHint.test_shlex_round_trip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 279, in test_shlex_round_trip
+    toks = shlex.split(lr.resume_hint(Path(p)))
+                       ^^^^^^^^^^^^^^
+AttributeError: module 'lerobot_recover' has no attribute 'resume_hint'
+
+======================================================================
+FAIL: test_move5_runner_stops_without_exactly_one_copy (test_guards.KitScratch.test_move5_runner_stops_without_exactly_one_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 334, in test_move5_runner_stops_without_exactly_one_copy
+    self.assertNotEqual(cp.returncode, 0, f"{n} temporary mp4s: the runner exited 0")
+AssertionError: 0 == 0 : 0 temporary mp4s: the runner exited 0
+
+======================================================================
+FAIL: test_leftover_scratch_refused (test_guards.OutputPlacement.test_leftover_scratch_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 137, in test_leftover_scratch_refused
+    self.assertIn("already exists", self.refused("--out", str(self.base / "elsewhere")))
+AssertionError: 'already exists' not found in 'codebase_version v2.1 is not v3.x; not supported'
+
+======================================================================
+FAIL: test_missing_out_parent_refused (test_guards.OutputPlacement.test_missing_out_parent_refused)
+--out under a directory that does not exist: refused with and without --dry-run, and the
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 146, in test_missing_out_parent_refused
+    self.assertIn("create the parent directory first", msg)
+AssertionError: 'create the parent directory first' not found in 'codebase_version v2.1 is not v3.x; not supported'
+
+======================================================================
+FAIL: test_tmpdir_inside_source_not_probed (test_guards.OutputPlacement.test_tmpdir_inside_source_not_probed)
+Fresh process, TMPDIR inside the dataset: nothing in the dataset is created, removed or
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 112, in test_tmpdir_inside_source_not_probed
+    self.assertIn("not v3.x", cp.stderr)  # got past the path checks
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'not v3.x' not found in 'the temp directory /tmp/tmp81_zwn09/ds/x is inside the dataset directory; set TMPDIR to another place\n'
+
+======================================================================
+FAIL: test_group_writable_file_refused (test_guards.VideoCopyOptIn.test_group_writable_file_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 216, in test_group_writable_file_refused
+    self.assertIn("other users", self.refused(f))
+                                 ^^^^^^^^^^^^^^^
+  File "/work/m21/mut4b-r2old/test_guards.py", line 192, in refused
+    with self.assertRaises(SystemExit) as cm:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+======================================================================
+FAIL: test_other_writable_file_refused (test_guards.VideoCopyOptIn.test_other_writable_file_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 222, in test_other_writable_file_refused
+    self.assertIn("other users", self.refused(f))
+                                 ^^^^^^^^^^^^^^^
+  File "/work/m21/mut4b-r2old/test_guards.py", line 192, in refused
+    with self.assertRaises(SystemExit) as cm:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+======================================================================
+FAIL: test_private_directory_refused (test_guards.VideoCopyOptIn.test_private_directory_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 204, in test_private_directory_refused
+    self.assertIn("not a regular file", self.refused(d))
+                                        ^^^^^^^^^^^^^^^
+  File "/work/m21/mut4b-r2old/test_guards.py", line 192, in refused
+    with self.assertRaises(SystemExit) as cm:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+======================================================================
+FAIL: test_replaced_after_check_not_read (test_guards.VideoCopyOptIn.test_replaced_after_check_not_read)
+The named file is replaced by another file right after its owner/mode/type check (hook on
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 268, in test_replaced_after_check_not_read
+    self.assertEqual(Path(got[0]).read_bytes(), checked, "the run would read the file put in place after the check")
+AssertionError: b'another recording another recording anoth[73683 chars]ing ' != b'checked recording checked recording check[73683 chars]ing ' : the run would read the file put in place after the check
+
+======================================================================
+FAIL: test_shared_directory_refused (test_guards.VideoCopyOptIn.test_shared_directory_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_guards.py", line 210, in test_shared_directory_refused
+    self.assertIn("not a regular file", self.refused(d))
+AssertionError: 'not a regular file' not found in '--video-copy /tmp/tmppupf2mw_/shared is a shared directory (others can write to it). Pass the temporary mp4 file itself, e.g. --video-copy /tmp/tmpXXXXXXXX.mp4'
+
+======================================================================
+FAIL: test_check_refuses_data_template_outside (test_local_check.LayoutAndScratch.test_check_refuses_data_template_outside)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 314, in test_check_refuses_data_template_outside
+    self.check_refused(d, "outside the output directory")
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 298, in check_refused
+    with self.assertRaises(lr.LocalCheckError) as cm:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: LocalCheckError not raised
+
+======================================================================
+FAIL: test_check_refuses_link_out (test_local_check.LayoutAndScratch.test_check_refuses_link_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 322, in test_check_refuses_link_out
+    self.check_refused(d, "links")
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 298, in check_refused
+    with self.assertRaises(lr.LocalCheckError) as cm:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: LocalCheckError not raised
+
+======================================================================
+FAIL: test_check_refuses_video_template_outside (test_local_check.LayoutAndScratch.test_check_refuses_video_template_outside)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 308, in test_check_refuses_video_template_outside
+    self.check_refused(d, "outside the output directory")
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 298, in check_refused
+    with self.assertRaises(lr.LocalCheckError) as cm:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: LocalCheckError not raised
+
+======================================================================
+FAIL: test_fresh_process_tmpdir_in_source_and_quoted_out (test_local_check.LayoutAndScratch.test_fresh_process_tmpdir_in_source_and_quoted_out)
+New Python process, real environment, TMPDIR inside the dataset: neither --dry-run nor a
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 345, in test_fresh_process_tmpdir_in_source_and_quoted_out
+    self.assertEqual(cp.returncode, 0, cp.stdout[-800:] + cp.stderr[-1500:])
+AssertionError: 1 != 0 : the temp directory /tmp/tmp8jgksc80/fresh/x is inside the dataset directory; set TMPDIR to another place
+
+
+======================================================================
+FAIL: test_input_templates_outside_not_carried (test_local_check.LayoutAndScratch.test_input_templates_outside_not_carried)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 285, in test_input_templates_outside_not_carried
+    self.assertEqual((info["data_path"], info["video_path"]), (DEFAULT_DATA_PATH, DEFAULT_VIDEO_PATH))
+AssertionError: Tuples differ: ('../tmpl-decoy/data/chunk-{chunk_index:03d[128 chars]mp4') != ('data/chunk-{chunk_index:03d}/file-{file_i[86 chars]mp4')
+
+First differing element 0:
+'../tmpl-decoy/data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet'
+'data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet'
+
+- ('../tmpl-decoy/data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet',
+?   --------------
+
++ ('data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet',
+-  '/tmp/tmp8jgksc80/tmpl-decoy/videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4')
+?   ----------------------------
+
++  'videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4')
+
+======================================================================
+FAIL: test_two_matching_copies_refused (test_local_check.VideoCopyChoice.test_two_matching_copies_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/m21/mut4b-r2old/test_local_check.py", line 398, in test_two_matching_copies_refused
+    with self.assertRaises(SystemExit) as cm:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 56 tests in 9.277s
+
+FAILED (failures=15, errors=3)

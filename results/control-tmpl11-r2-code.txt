@@ -1,0 +1,21 @@
+tmpl11 with the previous version (0.2.0) of lerobot_recover.py, same runner, LeRobot 0.7.0
+{"name": "tmpl11", "killed": "frame 11:15", "saved": 11, "logged_eps": 12, "plain": {"load": "ArrowInvalid: Parquet magic bytes not found in footer. Either the file is corrupted or this is not a parquet file.", "resume": "ArrowInvalid: Parquet magic bytes not found in footer. Either the file is corrupted or this is not a parquet file."}, "recover_rc": 0, "kept": {"episodes": 11, "frames": 330, "bad": [], "max_pixel_diff_vs_crashed": 0, "align_margin_min": 2.58}, "resume_rc": 0, "result": "ERROR", "error": "OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/datasets/local/crash/refs: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.", "trace": "return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/opt/env/lib/python3.12/site-packages/huggingface_hub/hf_api.py\", line 4163, in list_repo_refs\n    response = get_session().get(\n               ^^^^^^^^^^^^^^^^^^\n  File \"/opt/env/lib/python3.12/site-packages/httpx2/_client.py\", line 1107, in get\n    return self.request(\n           ^^^^^^^^^^^^^\n  File \"/opt/env/lib/python3.12/site-packages/httpx2/_client.py\", line 791, in request\n    return self.send(request, auth=auth, follow_redirects=follow_redirects)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/env/lib/python3.12/site-packages/httpx2/_client.py\", line 974, in send\n    response = self._send_handling_auth(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/env/lib/python3.12/site-packages/httpx2/_client.py\", line 1002, in _send_handling_auth\n    response = self._send_handling_redirects(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/env/lib/python3.12/site-packages/httpx2/_client.py\", line 1035, in _send_handling_redirects\n    hook(request)\n  File \"/opt/env/lib/python3.12/site-packages/huggingface_hub/utils/_http.py\", line 294, in hf_request_event_hook\n    raise OfflineModeIsEnabled(\nhuggingface_hub.errors.OfflineModeIsEnabled: Cannot reach https://huggingface.co/api/datasets/local/crash/refs: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.\n"}
+{"name": "tmpl11-layout", "recovered_templates": ["/data/fixtures/tmpl11/decoy/data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet", "/data/fixtures/tmpl11/decoy/videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4"], "default_templates": false, "decoy_unchanged": false, "crashed_unchanged": true, "result": "FAIL"}
+
+--- recover output
+lerobot_recover 0.2.0: /data/fixtures/tmpl11/ds
+info.json says 11 episodes, 330 frames
+  data/chunk-000/file-000.parquet: footer rebuilt: 11 row groups, 0 trailing bytes dropped
+  complete episodes in data files: 11
+  videos/observation.images.cam0/chunk-000/file-000.mp4: ok, 330 frames
+  meta/episodes/chunk-000/file-000.parquet: footer rebuilt: 1 row groups, 0 trailing bytes dropped, 10 rows
+  videos/observation.images.cam0/chunk-000/file-000.mp4: ok, 330 frames
+kept 11 episodes (330 frames) in /data/fixtures/tmpl11/chk/recovered
+episode stats: 10 original, 1 recomputed
+not copied (left in the original directory): images/
+check: 11 episodes, 330 frames; first and last frame of every episode read
+to continue recording: lerobot-record ... --dataset.root=/data/fixtures/tmpl11/chk/recovered --resume=true --dataset.push_to_hub=false
+
+--- stderr
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.

@@ -1,0 +1,16 @@
+lerobot_recover 0.3.1: /work/m21/runs-r4-070/move5/ds
+info.json says 5 episodes, 150 frames
+  data/chunk-000/file-000.parquet: footer rebuilt: 6 row groups, 0 trailing bytes dropped
+  complete episodes in data files: 6
+  videos/observation.images.cam0/chunk-000/file-000.mp4: cut off; using complete copy /work/m21/runs-r4-070/move5/tmp/tmpth8icasz.mp4, 180 frames
+  videos/observation.images.cam0/chunk-000/file-000.mp4: cut off; using complete copy /work/m21/runs-r4-070/move5/tmp/tmpth8icasz.mp4, 180 frames
+kept 6 episodes (180 frames) in /work/m21/runs-r4-070/move5/chk/recovered
+episode stats: 0 original, 6 recomputed
+note: videos/observation.images.cam0/chunk-000/file-000.mp4 was cut off at 84 frames; used /work/m21/runs-r4-070/move5/tmp/tmpth8icasz.mp4 (180 frames, first 84 packets byte-equal)
+not copied (left in the original directory): images/, tmpzadhr3_x/
+check: 6 episodes, 180 frames; first and last frame of every episode read
+to continue recording: lerobot-record ... --dataset.root=/work/m21/runs-r4-070/move5/chk/recovered --resume=true --dataset.push_to_hub=false
+
+--- stderr
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.

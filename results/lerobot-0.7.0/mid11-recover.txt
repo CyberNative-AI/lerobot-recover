@@ -1,0 +1,16 @@
+lerobot_recover 0.3.1: /work/m21/runs-r4-070/mid11/ds
+info.json says 11 episodes, 329 frames
+  data/chunk-000/file-000.parquet: footer rebuilt: 11 row groups, 0 trailing bytes dropped
+  complete episodes in data files: 11
+  videos/observation.images.cam0/chunk-000/file-000.mp4: ok, 329 frames
+  meta/episodes/chunk-000/file-000.parquet: footer rebuilt: 1 row groups, 0 trailing bytes dropped, 10 rows
+  videos/observation.images.cam0/chunk-000/file-000.mp4: ok, 329 frames
+kept 11 episodes (329 frames) in /work/m21/runs-r4-070/mid11/chk/recovered
+episode stats: 10 original, 1 recomputed
+not copied (left in the original directory): images/
+check: 11 episodes, 329 frames; first and last frame of every episode read
+to continue recording: lerobot-record ... --dataset.root=/work/m21/runs-r4-070/mid11/chk/recovered --resume=true --dataset.push_to_hub=false
+
+--- stderr
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
