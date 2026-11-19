@@ -1,0 +1,273 @@
+test_aggregate_check_rejects_incomplete_or_reordered_rows (test_guards.CloseRunner.test_aggregate_check_rejects_incomplete_or_reordered_rows) ... ok
+test_aggregate_write_failure_fails (test_guards.CloseRunner.test_aggregate_write_failure_fails) ... ok
+test_control_all_expected_with_spaces_in_out (test_guards.CloseRunner.test_control_all_expected_with_spaces_in_out) ... ok
+test_failed_frame_listing_fails (test_guards.CloseRunner.test_failed_frame_listing_fails) ... ok
+test_incomplete_or_unexpected_runs_fail (test_guards.CloseRunner.test_incomplete_or_unexpected_runs_fail) ... ok
+test_refuses_other_start_method (test_guards.CloseRunner.test_refuses_other_start_method) ... ok
+test_unexpected_pass_without_complete_episode_fails (test_guards.CloseRunner.test_unexpected_pass_without_complete_episode_fails) ... ok
+test_control_regular_files_listed (test_guards.DatasetInputs.test_control_regular_files_listed) ... ok
+test_link_out_of_dataset_refused (test_guards.DatasetInputs.test_link_out_of_dataset_refused) ... ok
+test_backend_never_taken (test_guards.EncoderFields.test_backend_never_taken) ... ok
+test_control_h264_name_preset_kept (test_guards.EncoderFields.test_control_h264_name_preset_kept) ... ok
+test_control_ordinary_fields_kept (test_guards.EncoderFields.test_control_ordinary_fields_kept) ... ok
+test_extra_options_never_taken (test_guards.EncoderFields.test_extra_options_never_taken) ... ok
+test_none_and_empty (test_guards.EncoderFields.test_none_and_empty) ... ok
+test_untyped_or_out_of_range_fields_dropped (test_guards.EncoderFields.test_untyped_or_out_of_range_fields_dropped) ... ok
+test_checker_refuses_existing_work (test_guards.KitScratch.test_checker_refuses_existing_work) ... ok
+test_checker_refuses_work_containing_crashed (test_guards.KitScratch.test_checker_refuses_work_containing_crashed) ... ok
+test_checker_refuses_work_inside_crashed (test_guards.KitScratch.test_checker_refuses_work_inside_crashed) ... ok
+test_control_checker_creates_new_work (test_guards.KitScratch.test_control_checker_creates_new_work) ... ok
+test_control_move5_runner_uses_the_one_copy (test_guards.KitScratch.test_control_move5_runner_uses_the_one_copy) ... ok
+test_move5_runner_stops_without_exactly_one_copy (test_guards.KitScratch.test_move5_runner_stops_without_exactly_one_copy) ... ok
+test_runner_refuses_existing_out (test_guards.KitScratch.test_runner_refuses_existing_out) ... ok
+test_control_sibling_out_passes_placement (test_guards.OutputPlacement.test_control_sibling_out_passes_placement) ... lerobot_recover 0.4.0: <tmp>/tmpei5bd7gz/ds
+ok
+test_control_tmpdir_probe_is_visible (test_guards.OutputPlacement.test_control_tmpdir_probe_is_visible)
+Control: the same snapshot sees a temp-dir probe (CPython's gettempdir) inside the dataset. ... ok
+test_dry_run_out_inside_source (test_guards.OutputPlacement.test_dry_run_out_inside_source) ... ok
+test_leftover_scratch_refused (test_guards.OutputPlacement.test_leftover_scratch_refused) ... ok
+test_missing_out_parent_refused (test_guards.OutputPlacement.test_missing_out_parent_refused)
+--out under a directory that does not exist: refused with and without --dry-run, and the ... ok
+test_out_contains_source (test_guards.OutputPlacement.test_out_contains_source) ... ok
+test_out_deeper_inside_source (test_guards.OutputPlacement.test_out_deeper_inside_source) ... ok
+test_out_inside_source (test_guards.OutputPlacement.test_out_inside_source) ... ok
+test_out_is_source (test_guards.OutputPlacement.test_out_is_source) ... ok
+test_out_through_link_into_source (test_guards.OutputPlacement.test_out_through_link_into_source) ... ok
+test_tempdir_restored_after_main (test_guards.OutputPlacement.test_tempdir_restored_after_main) ... lerobot_recover 0.4.0: <tmp>/tmp90ntw42p/ds
+ok
+test_tmpdir_inside_source_not_probed (test_guards.OutputPlacement.test_tmpdir_inside_source_not_probed)
+Fresh process, TMPDIR inside the dataset: nothing in the dataset is created, removed or ... ok
+test_bash_round_trip (test_guards.ResumeHint.test_bash_round_trip) ... ok
+test_control_unquoted_path_splits (test_guards.ResumeHint.test_control_unquoted_path_splits) ... ok
+test_shlex_round_trip (test_guards.ResumeHint.test_shlex_round_trip) ... ok
+test_control_real_self_signal (test_guards.SelfTrap.test_control_real_self_signal) ... ok
+test_control_signal_after_suppression (test_guards.SelfTrap.test_control_signal_after_suppression) ... ok
+test_no_signal_without_dump_suppression (test_guards.SelfTrap.test_no_signal_without_dump_suppression) ... ok
+test_camera_key_with_separator_refused (test_guards.StagedInputs.test_camera_key_with_separator_refused) ... ok
+test_camera_link_inside_dataset_refused (test_guards.StagedInputs.test_camera_link_inside_dataset_refused) ... ok
+test_camera_link_outside_refused (test_guards.StagedInputs.test_camera_link_outside_refused) ... ok
+test_control_missing_directory_is_none (test_guards.StagedInputs.test_control_missing_directory_is_none) ... ok
+test_control_plain_directories_read (test_guards.StagedInputs.test_control_plain_directories_read) ... ok
+test_episode_link_refused (test_guards.StagedInputs.test_episode_link_refused) ... ok
+test_frame_link_refused (test_guards.StagedInputs.test_frame_link_refused) ... ok
+test_images_link_inside_dataset_refused (test_guards.StagedInputs.test_images_link_inside_dataset_refused) ... ok
+test_parent_swapped_after_open_not_followed (test_guards.StagedInputs.test_parent_swapped_after_open_not_followed) ... ok
+test_recovery_plan_and_copy_use_the_pinned_root (test_guards.StagedInputs.test_recovery_plan_and_copy_use_the_pinned_root) ... ok
+test_root_link_refused (test_guards.StagedInputs.test_root_link_refused) ... ok
+test_root_replaced_after_pin_reads_pinned_tree (test_guards.StagedInputs.test_root_replaced_after_pin_reads_pinned_tree) ... ok
+test_control_private_file_accepted (test_guards.VideoCopyOptIn.test_control_private_file_accepted) ... ok
+test_group_writable_file_refused (test_guards.VideoCopyOptIn.test_group_writable_file_refused) ... ok
+test_link_refused (test_guards.VideoCopyOptIn.test_link_refused) ... ok
+test_missing_refused (test_guards.VideoCopyOptIn.test_missing_refused) ... ok
+test_nothing_named_nothing_used (test_guards.VideoCopyOptIn.test_nothing_named_nothing_used) ... ok
+test_other_writable_file_refused (test_guards.VideoCopyOptIn.test_other_writable_file_refused) ... ok
+test_private_directory_refused (test_guards.VideoCopyOptIn.test_private_directory_refused) ... ok
+test_replaced_after_check_not_read (test_guards.VideoCopyOptIn.test_replaced_after_check_not_read)
+The named file is replaced by another file right after its owner/mode/type check (hook on ... ok
+test_shared_directory_refused (test_guards.VideoCopyOptIn.test_shared_directory_refused) ... ok
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 975.01 examples/s]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 76
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 128 / 96 / 10 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1262.81 examples/s]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 76
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 128 / 96 / 10 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+[mp4 @ 0x487d72c0] Starting second pass: moving the moov atom to the beginning of the file
+[mp4 @ 0x4bcfe000] Starting second pass: moving the moov atom to the beginning of the file
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+test_check_refuses_data_template_outside (test_local_check.LayoutAndScratch.test_check_refuses_data_template_outside) ... ok
+test_check_refuses_link_out (test_local_check.LayoutAndScratch.test_check_refuses_link_out) ... ok
+test_check_refuses_video_template_outside (test_local_check.LayoutAndScratch.test_check_refuses_video_template_outside) ... ok
+test_control_check_passes_with_default_templates (test_local_check.LayoutAndScratch.test_control_check_passes_with_default_templates) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_control_torch_cache_write_is_visible (test_local_check.LayoutAndScratch.test_control_torch_cache_write_is_visible)
+Control: with the same environment, torch's own cache-dir setup (what importing and ... ok
+test_fresh_process_tmpdir_in_source_and_quoted_out (test_local_check.LayoutAndScratch.test_fresh_process_tmpdir_in_source_and_quoted_out)
+New Python process, real environment, TMPDIR inside the dataset: neither --dry-run nor a ... ok
+test_input_templates_outside_not_carried (test_local_check.LayoutAndScratch.test_input_templates_outside_not_carried) ... lerobot_recover 0.4.0: <tmp>/tmp2de7l67v/tmpl-src
+info.json says 2 episodes, 10 frames
+  data/chunk-000/file-000.parquet: intact
+  complete episodes in data files: 2
+  videos/observation.images.cam/chunk-000/file-000.mp4: ok, 10 frames
+  meta/episodes/chunk-000/file-000.parquet: intact, 2 rows
+  videos/observation.images.cam/chunk-000/file-000.mp4: ok, 10 frames
+kept 2 episodes (10 frames) in <tmp>/tmp2de7l67v/tmpl-out
+episode stats: 2 original, 0 recomputed
+not copied (left in the original directory): images/
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+check: 2 episodes, 10 frames; first and last frame of every episode read
+to continue recording: lerobot-record ... --dataset.root=<tmp>/tmp2de7l67v/tmpl-out --resume=true --dataset.push_to_hub=false
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1345.10 examples/s]
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1352.04 examples/s]
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+test_fallback_branch_data (test_local_check.LocalOnlyCheck.test_fallback_branch_data) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_fallback_branch_metadata (test_local_check.LocalOnlyCheck.test_fallback_branch_metadata) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_hub_fallbacks_restored_after_check (test_local_check.LocalOnlyCheck.test_hub_fallbacks_restored_after_check) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_intact_dataset_checks_locally (test_local_check.LocalOnlyCheck.test_intact_dataset_checks_locally) ... WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+ok
+test_missing_data_file (test_local_check.LocalOnlyCheck.test_missing_data_file) ... ok
+test_missing_episode_metadata (test_local_check.LocalOnlyCheck.test_missing_episode_metadata) ... ok
+test_concat_script_named_mp4_not_followed (test_local_check.PinnedReader.test_concat_script_named_mp4_not_followed) ... [mpeg4 @ 0x48c986c0] too many threads/slices (4), reducing to 3
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x48c612c0] moov atom not found
+ok
+test_control_real_mp4_reads (test_local_check.PinnedReader.test_control_real_mp4_reads) ... [mpeg4 @ 0x48c604c0] too many threads/slices (4), reducing to 3
+ok
+test_playlist_named_mp4_not_followed (test_local_check.PinnedReader.test_playlist_named_mp4_not_followed) ... [mpeg4 @ 0x48c986c0] too many threads/slices (4), reducing to 3
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x48c612c0] moov atom not found
+ok
+test_codec_options_from_info_not_passed (test_local_check.StagedEncoderBoundary.test_codec_options_from_info_not_passed) ... Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[warn]: Instance 1: AQ mode 2 is unsupported with source dimensions (64 / 48), setting AQ mode to 0
+Svt[warn]: Instance 1: Restoration Filtering is unsupported with source dimensions (64 / 48), disabling Restoration Filtering
+Svt[warn]: TPL is disabled for aq_mode 0
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 59
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 64 / 48 / 30 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / CQP Assignment 					: CQP / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 0 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+[mp4 @ 0x4fa1a580] Starting second pass: moving the moov atom to the beginning of the file
+ok
+test_control_checked_fields_reach_encoder_and_encode (test_local_check.StagedEncoderBoundary.test_control_checked_fields_reach_encoder_and_encode) ... Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[warn]: Instance 1: AQ mode 2 is unsupported with source dimensions (64 / 48), setting AQ mode to 0
+Svt[warn]: Instance 1: Restoration Filtering is unsupported with source dimensions (64 / 48), disabling Restoration Filtering
+Svt[warn]: TPL is disabled for aq_mode 0
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 59
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 64 / 48 / 30 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 4 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / CQP Assignment 					: CQP / 28 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 0 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+[mp4 @ 0x4f947240] Starting second pass: moving the moov atom to the beginning of the file
+ok
+test_control_defaults_without_info (test_local_check.StagedEncoderBoundary.test_control_defaults_without_info) ... Svt[info]: -------------------------------------------
+Svt[info]: SVT [version]:	SVT-AV1 Encoder Lib v3.0.0
+Svt[info]: SVT [build]  :	GCC 14.2.1 20250110 (Red Hat 14.2.1-7)	 64 bit
+Svt[info]: LIB Build date: Jul  3 2025 03:14:07
+Svt[info]: -------------------------------------------
+Svt[warn]: Preset M12 is mapped to M10.
+Svt[warn]: Instance 1: AQ mode 2 is unsupported with source dimensions (64 / 48), setting AQ mode to 0
+Svt[warn]: Instance 1: Restoration Filtering is unsupported with source dimensions (64 / 48), disabling Restoration Filtering
+Svt[warn]: TPL is disabled for aq_mode 0
+Svt[info]: Level of Parallelism: 5
+Svt[info]: Number of PPCS 59
+Svt[info]: [asm level on system : up to avx2]
+Svt[info]: [asm level selected : up to avx2]
+Svt[info]: -------------------------------------------
+Svt[info]: SVT [config]: main profile	tier (auto)	level (auto)
+Svt[info]: SVT [config]: width / height / fps numerator / fps denominator 		: 64 / 48 / 30 / 1
+Svt[info]: SVT [config]: bit-depth / color format 					: 8 / YUV420
+Svt[info]: SVT [config]: preset / tune / pred struct 					: 10 / PSNR / random access
+Svt[info]: SVT [config]: gop size / mini-gop size / key-frame type 			: 2 / 16 / key frame
+Svt[info]: SVT [config]: BRC mode / CQP Assignment 					: CQP / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 0 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+[mp4 @ 0x4f947240] Starting second pass: moving the moov atom to the beginning of the file
+ok
+test_control_one_matching_copy_used (test_local_check.VideoCopyChoice.test_control_one_matching_copy_used) ... [mpeg4 @ 0x506dda80] too many threads/slices (4), reducing to 3
+ok
+test_two_matching_copies_refused (test_local_check.VideoCopyChoice.test_two_matching_copies_refused) ... [mpeg4 @ 0x4b45d100] too many threads/slices (4), reducing to 3
+ok
+test_dictionary_fallback (test_pqfooter.TestRebuild.test_dictionary_fallback) ... ok
+test_episodes_like (test_pqfooter.TestRebuild.test_episodes_like) ... ok
+test_intact_file_cut_to_fewer_groups (test_pqfooter.TestRebuild.test_intact_file_cut_to_fewer_groups) ... ok
+test_multipage_chunks (test_pqfooter.TestRebuild.test_multipage_chunks) ... ok
+test_thrift_roundtrip (test_pqfooter.TestRebuild.test_thrift_roundtrip) ... ok
+test_uncompressed_and_zstd (test_pqfooter.TestRebuild.test_uncompressed_and_zstd) ... ok
+
+----------------------------------------------------------------------
+Ran 88 tests in 29.793s
+
+OK
+unit_070_rc=0

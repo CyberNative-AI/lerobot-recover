@@ -1,0 +1,2 @@
+./tmpz2e_67zt
+./tmpz2e_67zt/observation.images.cam0_streaming.mp4 10474

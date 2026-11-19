@@ -1,0 +1,4 @@
+./tmpk8950pef
+./tmp976xve50
+./tmpk8950pef/observation.images.cam1_000.mp4 14116
+./tmp976xve50/observation.images.cam0_000.mp4 10690

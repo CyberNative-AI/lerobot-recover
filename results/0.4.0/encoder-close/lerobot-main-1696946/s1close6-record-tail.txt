@@ -1,0 +1,9 @@
+--- last lines
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+INFO 2026-11-19 05:27:49 ls/utils.py:151 Reset the environment
+
+Map:   0%|          | 0/30 [00:00<?, ? examples/s]
+Map: 100%|██████████| 30/30 [00:00<00:00, 558.81 examples/s]
+[mp4 @ 0x7dc0934972c0] Starting second pass: moving the moov atom to the beginning of the file

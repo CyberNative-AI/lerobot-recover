@@ -1,0 +1,2 @@
+{"killed": "encoder_close 6 observation.images.cam0_006.mp4", "phase": "encoder_close", "ep": 6, "pid": 26060, "signal": "SIGTRAP"}
+{"killed": "encoder_close 6 observation.images.cam1_006.mp4", "phase": "encoder_close", "ep": 6, "pid": 26061, "signal": "SIGTRAP"}

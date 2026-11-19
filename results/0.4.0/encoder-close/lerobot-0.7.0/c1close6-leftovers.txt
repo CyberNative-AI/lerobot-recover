@@ -1,0 +1,3 @@
+./tmpzvu39t2a
+./tmpzvu39t2a/observation.images.cam0_006.mp4 11816
+images/observation.images.cam0/episode-000006 30

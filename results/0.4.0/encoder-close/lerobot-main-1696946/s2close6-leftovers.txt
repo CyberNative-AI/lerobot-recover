@@ -1,0 +1,4 @@
+./tmp4urjtax6
+./tmpnmx8kjkz
+./tmp4urjtax6/observation.images.cam1_streaming.mp4 14825
+./tmpnmx8kjkz/observation.images.cam0_streaming.mp4 11266

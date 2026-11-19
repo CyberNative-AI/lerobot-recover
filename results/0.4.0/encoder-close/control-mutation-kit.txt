@@ -1,0 +1,68 @@
+# Mutation control for the encoder-close kit tests (test_guards.SelfTrap, test_guards.CloseRunner)
+# Mutants: crashkit/run_close.sh as in tree 503ccce6 (before this change); crashkit/selftrap.py with 'if why is not None:' replaced by 'if False:'.
+# Host Linux, CPython 3.14.4; python -I -B -m unittest discover -p test_guards.py -k SelfTrap -k CloseRunner
+
+FFFF..F
+======================================================================
+FAIL: test_control_all_expected_with_spaces_in_out (test_guards.CloseRunner.test_control_all_expected_with_spaces_in_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 677, in test_control_all_expected_with_spaces_in_out
+    self.assertIn("8 of 8 fixtures as expected", cp.stdout)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '8 of 8 fixtures as expected' not found in ''
+
+======================================================================
+FAIL: test_incomplete_or_unexpected_runs_fail (test_guards.CloseRunner.test_incomplete_or_unexpected_runs_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 688, in test_incomplete_or_unexpected_runs_fail
+    self.assertEqual(cp.returncode, 1, f"{mode}: {cp.stdout}{cp.stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : check_fail: <tests>/crashkit/run_close.sh: line 41: $OUT/plan.txt: ambiguous redirect
+<tests>/crashkit/run_close.sh: line 42: $OUT/plan.txt: ambiguous redirect
+
+
+======================================================================
+FAIL: test_refuses_other_start_method (test_guards.CloseRunner.test_refuses_other_start_method)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 699, in test_refuses_other_start_method
+    self.assertEqual(cp.returncode, 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_unexpected_pass_without_complete_episode_fails (test_guards.CloseRunner.test_unexpected_pass_without_complete_episode_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 694, in test_unexpected_pass_without_complete_episode_fails
+    self.assertEqual(cp.returncode, 1, cp.stdout + cp.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : <tests>/crashkit/run_close.sh: line 41: $OUT/plan.txt: ambiguous redirect
+<tests>/crashkit/run_close.sh: line 42: $OUT/plan.txt: ambiguous redirect
+
+
+======================================================================
+FAIL: test_no_signal_without_dump_suppression (test_guards.SelfTrap.test_no_signal_without_dump_suppression)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 580, in test_no_signal_without_dump_suppression
+    self.assertEqual(kills, [], f"{what}: a signal was sent")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [(<pid>, <Signals.SIGTRAP: 5>)] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+(<pid>, <Signals.SIGTRAP: 5>)
+
+- [(<pid>, <Signals.SIGTRAP: 5>)]
++ [] : set fails: a signal was sent
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.160s
+
+FAILED (failures=5)
+
+# Control on the same mutants: the earlier run_close.sh with a checker that exits 1 without a row (s1close6), plain output path
+old_runner_rc=0  s1close6 result.json lines=0

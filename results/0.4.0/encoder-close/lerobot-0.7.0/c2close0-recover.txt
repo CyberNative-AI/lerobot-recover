@@ -1,0 +1,7 @@
+lerobot_recover 0.4.0: <runs>/c2close0/ds
+info.json says 0 episodes, 0 frames
+  data/chunk-000/file-000.parquet: intact
+  complete episodes in data files: 1
+
+--- stderr
+no complete episode (data + video, or data + staged frames) found; nothing to write

@@ -1,0 +1,4 @@
+./tmpnt34vtsx
+./tmpgogf92hc
+./tmpnt34vtsx/observation.images.cam0_000.mp4 10474
+./tmpgogf92hc/observation.images.cam1_000.mp4 13997

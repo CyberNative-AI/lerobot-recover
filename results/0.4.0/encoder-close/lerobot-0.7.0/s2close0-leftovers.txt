@@ -1,0 +1,4 @@
+./tmptuqxrmgt
+./tmp4jyvkk45
+./tmptuqxrmgt/observation.images.cam1_streaming.mp4 8091
+./tmp4jyvkk45/observation.images.cam0_streaming.mp4 5945

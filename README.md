@@ -139,7 +139,10 @@ until the upstream fix (PR #4359) is in your LeRobot version.
 - Tested on LeRobot 0.7.0 and on `main` at commit 1696946, dataset format
   v3.0, Linux. At that commit the writer, metadata and `lerobot-record` code is
   identical to 0.7.0 (see TESTING.md).
-- The crashes were simulated by a SIGKILL of the process. A power cut can also
+- The crashes were simulated by a SIGKILL of the process, and by a SIGTRAP
+  sent right after a video encoder returns, a Linux approximation of the macOS
+  SVT-AV1 crash of lerobot#5308 that was not run on a Mac (see TESTING.md).
+  A power cut can also
   lose data that the operating system had not yet written to disk. The script
   keeps whatever is readable, but this case was not tested.
 - If `meta/info.json` itself was cut off mid-write, pass

@@ -1,0 +1,45 @@
+# Mutation control for the leftovers listing check (test_guards.CloseRunner.test_failed_frame_listing_fails)
+# Mutant: crashkit/run_close.sh as in tree 1b7f4412 (before this change), where the staged-frame count was
+# printed inside echo ("$e $(ls -- "$e" | wc -l)"), so a failed ls printed 0 and the worker went on.
+# Host Linux, uid not root, CPython 3.14.4; python -I -B -m unittest discover -s . -p test_guards.py -k test_failed_frame_listing_fails
+# The test's readable control passes on the mutant; the failing-ls case is the first assertion to fail.
+
+## Mutant, unit test
+F
+======================================================================
+FAIL: test_failed_frame_listing_fails (test_guards.CloseRunner.test_failed_frame_listing_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 771, in test_failed_frame_listing_fails
+    assert_listing_failed(cp, out, "failing ls")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/test_guards.py", line 752, in assert_listing_failed
+    self.assertEqual(cp.returncode, 1, f"{case}: {cp.stdout}{cp.stderr}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : failing ls: c1close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "c1close6", "result": "PASS"}
+c1close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "c1close0", "result": "PASS"}
+c2close6 record_rc=1 check_rc=0 expect_rc=0 {"record_rc": 1, "name": "c2close6", "result": "PASS"}
+c2close0 record_rc=1 check_rc=0 expect_rc=0 {"record_rc": 1, "name": "c2close0", "result": "FAIL", "recover_rc": 1, "recover_err": "no complete episode in data files; nothing to write"}
+s1close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s1close0", "result": "FAIL", "recover_rc": 1, "recover_err": "no complete episode in data files; nothing to write"}
+s1close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s1close6", "result": "PASS"}
+s2close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s2close0", "result": "FAIL", "recover_rc": 1, "recover_err": "no complete episode in data files; nothing to write"}
+s2close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s2close6", "result": "PASS"}
+run_close: 8 of 8 fixtures as expected
+run_close: OK, results.jsonl holds the 8 rows in plan order
+ls: cannot open directory
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.249s
+
+FAILED (failures=1)
+
+## Unreadable episode directory (mode 0300 on s1close6's episode-000006), stand-in recorder and checker, mutant then this tree
+mutant (tree 1b7f4412) exit 0
+leftovers images line: ['images/observation.images.cam/episode-000006 0']
+stderr: ["ls: cannot open directory 'images/observation.images.cam/episode-000006': Permission denied"]
+OK line: True
+this tree exit 1
+leftovers images line: []
+stderr: ["ls: cannot open directory 'images/observation.images.cam/episode-000006': Permission denied", 's1close6: cannot list or write leftovers.txt', "aggregate: results.jsonl line 6 is 's2close0', expected 's1close6'", 'run_close: FAILED']
+OK line: False

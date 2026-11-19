@@ -1,0 +1,4 @@
+./tmp5e_43urz
+./tmp38mnu2gf
+./tmp5e_43urz/observation.images.cam1_streaming.mp4 13349
+./tmp38mnu2gf/observation.images.cam0_streaming.mp4 10013

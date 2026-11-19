@@ -1,0 +1,4 @@
+./tmpt3jzxvvx
+./tmpy05esxwj
+./tmpt3jzxvvx/observation.images.cam1_006.mp4 15395
+./tmpy05esxwj/observation.images.cam0_006.mp4 12145

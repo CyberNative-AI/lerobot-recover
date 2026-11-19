@@ -1,0 +1,9 @@
+--- last lines
+Svt[info]: SVT [config]: BRC mode / rate factor 					: CRF / 30 
+Svt[info]: SVT [config]: AQ mode / variance boost 					: 2 / 0
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+INFO 2026-11-19 05:27:15 ls/utils.py:151 Reset the environment
+
+Map:   0%|          | 0/29 [00:00<?, ? examples/s]
+Map: 100%|██████████| 29/29 [00:00<00:00, 2389.07 examples/s]

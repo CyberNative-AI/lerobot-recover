@@ -1,0 +1,4 @@
+./tmp1dmlv3k6
+./tmpm1l2b5is
+./tmp1dmlv3k6/observation.images.cam1_streaming.mp4 14616
+./tmpm1l2b5is/observation.images.cam0_streaming.mp4 12694

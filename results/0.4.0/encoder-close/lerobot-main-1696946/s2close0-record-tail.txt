@@ -1,0 +1,9 @@
+--- last lines
+Svt[info]: SVT [config]: sharpness / luminance-based QP bias 			: 0 / 0
+Svt[info]: Svt[info]: -------------------------------------------
+WARNING 2026-11-19 05:29:16 le_timer.py:407 Control loop is running slower (15.7 Hz) than the target FPS (30 Hz). Dataset frames might be dropped and robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-11-19 05:29:17 ls/utils.py:151 Reset the environment
+
+Map:   0%|          | 0/28 [00:00<?, ? examples/s]
+Map: 100%|██████████| 28/28 [00:00<00:00, 2809.58 examples/s]
+[mp4 @ 0x76c804000e80] Starting second pass: moving the moov atom to the beginning of the file

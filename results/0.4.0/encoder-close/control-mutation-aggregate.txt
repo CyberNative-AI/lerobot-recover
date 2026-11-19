@@ -1,0 +1,81 @@
+# Mutation control for the aggregate checks (test_guards.CloseRunner, 2 new tests)
+# Mutant A: crashkit/run_close.sh and crashkit/close_expect.py as in tree cbf880bf (before this change).
+# Mutant B: this tree, with the runner's write check on results.jsonl ('|| agg=1') and its close_expect.py --aggregate call removed.
+# Host Linux, CPython 3.14.4; python -I -B -m unittest discover -s . -p test_guards.py -k CloseRunner
+# Long padding strings in the stand-in rows are shortened to x...x below.
+
+## Mutant A
+FF....
+======================================================================
+FAIL: test_aggregate_check_rejects_incomplete_or_reordered_rows (test_guards.CloseRunner.test_aggregate_check_rejects_incomplete_or_reordered_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 725, in test_aggregate_check_rejects_incomplete_or_reordered_rows
+    self.assertEqual(check().returncode, 0, check().stderr)  # control
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 0 :     python close_expect.py FIXTURE_DIR NAME RECORD_RC CHECK_RC
+
+
+======================================================================
+FAIL: test_aggregate_write_failure_fails (test_guards.CloseRunner.test_aggregate_write_failure_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 702, in test_aggregate_write_failure_fails
+    self.assertEqual(cp.returncode, 1, cp.stdout + cp.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : c1close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "c1close6", "result": "PASS", "pad": "x...x"}
+c1close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "c1close0", "result": "PASS", "pad": "x...x"}
+c2close6 record_rc=1 check_rc=0 expect_rc=0 {"record_rc": 1, "name": "c2close6", "result": "PASS", "pad": "x...x"}
+c2close0 record_rc=1 check_rc=0 expect_rc=0 {"record_rc": 1, "name": "c2close0", "result": "FAIL", "pad": "x...x", "recover_rc": 1, "recover_err": "n
+s1close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s1close0", "result": "FAIL", "pad": "x...x", "recover_rc": 1, "recover_err": 
+s1close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s1close6", "result": "PASS", "pad": "x...x"}
+s2close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s2close0", "result": "FAIL", "pad": "x...x", "recover_rc": 1, "recover_err": 
+s2close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s2close6", "result": "PASS", "pad": "x...x"}
+run_close: 8 of 8 fixtures as expected
+cat: '<tmp>/pad/runs with space '\'' $x/c1close6/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/c2close0/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/c2close6/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s1close0/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s1close6/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s2close0/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s2close6/row.json': File too large
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.960s
+
+FAILED (failures=2)
+
+## Mutant B
+.F....
+======================================================================
+FAIL: test_aggregate_write_failure_fails (test_guards.CloseRunner.test_aggregate_write_failure_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_guards.py", line 702, in test_aggregate_write_failure_fails
+    self.assertEqual(cp.returncode, 1, cp.stdout + cp.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : c1close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "c1close6", "result": "PASS", "pad": "x...x"}
+c1close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "c1close0", "result": "PASS", "pad": "x...x"}
+c2close0 record_rc=1 check_rc=0 expect_rc=0 {"record_rc": 1, "name": "c2close0", "result": "FAIL", "pad": "x...x", "recover_rc": 1, "recover_err": "n
+c2close6 record_rc=1 check_rc=0 expect_rc=0 {"record_rc": 1, "name": "c2close6", "result": "PASS", "pad": "x...x"}
+s1close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s1close0", "result": "FAIL", "pad": "x...x", "recover_rc": 1, "recover_err": 
+s1close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s1close6", "result": "PASS", "pad": "x...x"}
+s2close0 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s2close0", "result": "FAIL", "pad": "x...x", "recover_rc": 1, "recover_err": 
+s2close6 record_rc=133 check_rc=0 expect_rc=0 {"record_rc": 133, "name": "s2close6", "result": "PASS", "pad": "x...x"}
+run_close: 8 of 8 fixtures as expected
+run_close: OK, results.jsonl holds the 8 rows in plan order
+cat: '<tmp>/pad/runs with space '\'' $x/c1close6/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/c2close0/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/c2close6/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s1close0/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s1close6/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s2close0/row.json': File too large
+cat: '<tmp>/pad/runs with space '\'' $x/s2close6/row.json': File too large
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.643s
+
+FAILED (failures=1)
+

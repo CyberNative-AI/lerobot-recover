@@ -5,9 +5,11 @@ group has a control that shows the check is not refusing everything.
 """
 
 import hashlib
+import json
 import os
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -543,6 +545,244 @@ class KitScratch(unittest.TestCase):
         self.checker(work)  # fails later (no lerobot / no log here is fine); the directory is created fresh
         self.assertTrue(work.is_dir())
         self.assertEqual(os.stat(work).st_mode & 0o777, 0o700)
+
+
+
+sys.path.insert(0, str(HERE / "crashkit"))
+import selftrap  # noqa: E402
+
+
+class _FakeLibc:
+    def __init__(self, set_rc=0, get_rc=0):
+        self.set_rc, self.get_rc, self.calls = set_rc, get_rc, []
+
+    def prctl(self, op, *a):
+        self.calls.append(op)
+        return self.set_rc if op == selftrap.PR_SET_DUMPABLE else self.get_rc
+
+
+class SelfTrap(unittest.TestCase):
+    """encoder_close: SIGTRAP only after core dumps are off; otherwise a fixture_error and no signal."""
+
+    def run_trap(self, libc):
+        kills, exits = [], []
+        with tempfile.TemporaryFile("w+") as log:
+            selftrap.trap(log, {"killed": "encoder_close 0 x", "ep": 0}, libc=libc,
+                          kill=lambda pid, sig: kills.append((pid, sig)), exit_=exits.append)
+            log.seek(0)
+            lines = [json.loads(x) for x in log.read().splitlines()]
+        return kills, exits, lines
+
+    def test_no_signal_without_dump_suppression(self):
+        cases = {"set fails": _FakeLibc(set_rc=-1), "reads back 1": _FakeLibc(get_rc=1), "no prctl": object()}
+        for what, libc in cases.items():
+            kills, exits, lines = self.run_trap(libc)
+            self.assertEqual(kills, [], f"{what}: a signal was sent")
+            self.assertEqual(exits, [selftrap.REFUSED_RC], what)
+            self.assertEqual(len(lines), 1, what)
+            self.assertIn("fixture_error", lines[0], what)
+            self.assertNotIn("signal", lines[0], what)
+
+    def test_control_signal_after_suppression(self):
+        libc = _FakeLibc()
+        kills, exits, lines = self.run_trap(libc)
+        self.assertEqual(kills, [(os.getpid(), signal.SIGTRAP)])
+        self.assertEqual(exits, [])
+        self.assertEqual(libc.calls, [selftrap.PR_SET_DUMPABLE, selftrap.PR_GET_DUMPABLE])
+        self.assertEqual(lines, [{"killed": "encoder_close 0 x", "ep": 0, "signal": "SIGTRAP"}])
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "prctl(PR_SET_DUMPABLE) is Linux only")
+    def test_control_real_self_signal(self):
+        with tempfile.TemporaryDirectory() as t:
+            log = Path(t) / "log.jsonl"
+            code = ("import sys; sys.path.insert(0, sys.argv[1]); import selftrap; "
+                    "selftrap.trap(open(sys.argv[2], 'a'), {'killed': 'x'}); print('survived')")
+            cp = subprocess.run([sys.executable, "-I", "-B", "-c", code, str(HERE / "crashkit"), str(log)],
+                                capture_output=True, text=True, timeout=60)
+            self.assertEqual(cp.returncode, -signal.SIGTRAP, cp.stderr)
+            self.assertNotIn("survived", cp.stdout)
+            self.assertEqual([json.loads(x) for x in log.read_text().splitlines()],
+                             [{"killed": "x", "signal": "SIGTRAP"}])
+
+
+STUB = r"""#!{py}
+import json, os, sys
+a = sys.argv[1:]
+mode, target = os.environ.get("STUB_MODE", "ok"), os.environ.get("STUB_TARGET", "s1close6")
+if a[0] == "-c":
+    print(os.environ.get("STUB_START", "fork"))
+    sys.exit(0)
+if a[:2] == ["-I", "-B"]:
+    os.execv({py!r}, [{py!r}, *a])
+script = os.path.basename(a[1])
+if script == "record_crash.py":
+    ep = int(os.environ["CRASH_AT"].split(":")[1])
+    root = [x.split("=", 1)[1] for x in a if x.startswith("--dataset.root=")]
+    assert len(root) == 1, a
+    os.makedirs(root[0])
+    name = os.path.basename(os.path.dirname(root[0]))
+    if mode in ("frames", "unreadable"):  # one staged frame of episode 6 per fixture
+        ep_dir = os.path.join(root[0], "images", "observation.images.cam", "episode-000006")
+        os.makedirs(ep_dir)
+        open(os.path.join(ep_dir, "frame-000000.png"), "wb").close()
+        if mode == "unreadable" and name == target:
+            os.chmod(ep_dir, 0o300)  # listable as a name, its entries unreadable
+    rec = {{"killed": "encoder_close %d x" % ep, "phase": "encoder_close", "ep": ep, "pid": os.getpid()}}
+    if mode == "fixture_error" and name == target:
+        rec["fixture_error"] = "core dumps not suppressed"
+    else:
+        rec["signal"] = "SIGTRAP"
+    with open(os.environ["CRASH_LOG"], "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    rc = 1 if "--robot.num_cameras=2" in a and "--dataset.streaming_encoding=true" not in a else 133
+    sys.exit(0 if mode == "record_rc" and name == target else rc)
+if script == "check.py":
+    name = a[a.index("--name") + 1]
+    if name == target and mode == "check_fail":
+        sys.exit(1)
+    if name == target and mode == "malformed":
+        print("{{not json")
+        sys.exit(0)
+    nc = name in ("c2close0", "s1close0", "s2close0") and not (mode == "wrong_pass" and name == target)
+    row = {{"name": name, "result": "FAIL" if nc else "PASS"}}
+    if mode == "pad":
+        row["pad"] = "x" * 600
+    if nc:
+        row.update(recover_rc=1, recover_err="no complete episode in data files; nothing to write")
+    print(json.dumps(row))
+    sys.exit(0)
+sys.exit(99)
+"""
+
+
+class CloseRunner(unittest.TestCase):
+    """run_close.sh with a stand-in Python: exit 0 only when all 8 fixtures come out as expected."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name).resolve()
+        self.stub = self.base / "stubpy"
+        self.stub.write_text(STUB.format(py=sys.executable))
+        os.chmod(self.stub, 0o700)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def runner(self, mode="ok", target="s1close6", start="fork", out_name="runs with space ' $x", wrap=(), env_extra=None):
+        out = self.base / mode / out_name
+        env = dict(os.environ, STUB_MODE=mode, STUB_TARGET=target, STUB_START=start, PAR="2", **(env_extra or {}))
+        cmd = [*wrap, "bash", str(HERE / "crashkit/run_close.sh"), str(self.stub), str(HERE), str(out)]
+        cp = subprocess.run(cmd, capture_output=True, text=True, timeout=120, env=env)
+        return cp, out
+
+    def rows(self, out):
+        p = out / "results.jsonl"
+        return [json.loads(x) for x in p.read_text().splitlines()] if p.exists() else []
+
+    def test_control_all_expected_with_spaces_in_out(self):
+        cp, out = self.runner()
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        self.assertIn("8 of 8 fixtures as expected", cp.stdout)
+        rows = self.rows(out)
+        self.assertEqual([r["name"] for r in rows],
+                         ["c1close0", "c1close6", "c2close0", "c2close6", "s1close0", "s1close6", "s2close0", "s2close6"])
+        self.assertEqual({r["name"]: r["record_rc"] for r in rows if r["name"].startswith("c2")},
+                         {"c2close0": 1, "c2close6": 1})
+        self.assertFalse((out / "runner-failed.txt").exists())
+
+    def test_incomplete_or_unexpected_runs_fail(self):
+        for mode in ("check_fail", "malformed", "record_rc", "fixture_error"):
+            cp, out = self.runner(mode=mode)
+            self.assertEqual(cp.returncode, 1, f"{mode}: {cp.stdout}{cp.stderr}")
+            self.assertIn("7 of 8 fixtures as expected", cp.stdout, mode)
+            self.assertEqual((out / "runner-failed.txt").read_text().split(), ["s1close6"], mode)
+
+    def test_unexpected_pass_without_complete_episode_fails(self):
+        cp, out = self.runner(mode="wrong_pass", target="c2close0")
+        self.assertEqual(cp.returncode, 1, cp.stdout + cp.stderr)
+        self.assertIn("expected the no-complete-episode refusal", cp.stderr)
+
+    def test_aggregate_write_failure_fails(self):
+        # 1 KiB file-size limit with SIGXFSZ ignored: each ~650-byte row.json fits, results.jsonl does not
+        cp, out = self.runner(mode="pad", wrap=("bash", "-c", 'trap "" XFSZ; ulimit -f 1; exec "$@"', "limit"))
+        self.assertEqual(cp.returncode, 1, cp.stdout + cp.stderr)
+        self.assertIn("8 of 8 fixtures as expected", cp.stdout)  # every fixture ran as expected ...
+        self.assertIn("writing results.jsonl failed", cp.stderr)  # ... but the aggregate is incomplete
+        self.assertIn("aggregate: results.jsonl", cp.stderr)
+        self.assertNotIn("run_close: OK", cp.stdout)
+        self.assertLess((out / "results.jsonl").stat().st_size, 8 * 600)
+        # control: the same rows without the limit
+        cp, out = self.runner(mode="pad", out_name="control")
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        self.assertIn("run_close: OK", cp.stdout)
+        self.assertEqual(len(self.rows(out)), 8)
+
+    def test_aggregate_check_rejects_incomplete_or_reordered_rows(self):
+        cp, out = self.runner()
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        agg, plan = out / "results.jsonl", out / "plan.txt"
+        good, good_plan = agg.read_bytes(), plan.read_bytes()
+        lines = good.splitlines(keepends=True)
+
+        def check():
+            return subprocess.run([sys.executable, "-I", "-B", str(HERE / "crashkit/close_expect.py"),
+                                   "--aggregate", str(out)], capture_output=True, text=True, timeout=30)
+
+        self.assertEqual(check().returncode, 0, check().stderr)  # control
+        cases = {
+            "truncated last row": (good[:-40], good_plan),
+            "no final newline": (good[:-1], good_plan),
+            "a row missing": (b"".join(lines[:-1]), good_plan),
+            "rows swapped": (b"".join([lines[1], lines[0], *lines[2:]]), good_plan),
+            "row differs from row.json": (good.replace(b'"result": "PASS"', b'"result": "PASS" ', 1), good_plan),
+            "short plan": (good, b"".join(good_plan.splitlines(keepends=True)[:-1])),
+        }
+        for case, (data, plan_bytes) in cases.items():
+            agg.write_bytes(data)
+            plan.write_bytes(plan_bytes)
+            cp = check()
+            self.assertEqual(cp.returncode, 1, case)
+            self.assertIn("aggregate:", cp.stderr, case)
+        agg.unlink()
+        plan.write_bytes(good_plan)
+        self.assertEqual(check().returncode, 1, "missing results.jsonl")
+
+    def test_failed_frame_listing_fails(self):
+        def assert_listing_failed(cp, out, case):
+            self.assertEqual(cp.returncode, 1, f"{case}: {cp.stdout}{cp.stderr}")
+            self.assertIn("s1close6: cannot list or write leftovers.txt", cp.stderr, case)
+            self.assertEqual((out / "runner-failed.txt").read_text().split(), ["s1close6"], case)
+            self.assertNotIn("run_close: OK", cp.stdout, case)
+
+        # control: one readable staged frame per fixture is listed with its count, and the run passes
+        cp, out = self.runner(mode="frames")
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        self.assertIn("run_close: OK", cp.stdout)
+        self.assertIn("images/observation.images.cam/episode-000006 1\n",
+                      (out / "s1close6" / "leftovers.txt").read_text())
+        # an ls that fails on the target's frames (any uid): before the fix, echo printed a count of 0
+        fake = self.base / "fakebin"
+        fake.mkdir()
+        (fake / "ls").write_text('#!/bin/sh\ncase "$PWD" in */s1close6/*) echo "ls: cannot open directory" >&2; exit 2;; esac\n'
+                                 f'exec {shutil.which("ls")} "$@"\n')
+        os.chmod(fake / "ls", 0o700)
+        cp, out = self.runner(mode="frames", out_name="fake ls",
+                              env_extra={"PATH": f"{fake}{os.pathsep}{os.environ['PATH']}"})
+        assert_listing_failed(cp, out, "failing ls")
+        # the case found in review: an episode directory the runner cannot read (root reads it anyway)
+        if os.geteuid() != 0:
+            cp, out = self.runner(mode="unreadable")
+            ep = out / "s1close6" / "ds" / "images" / "observation.images.cam" / "episode-000006"
+            try:
+                assert_listing_failed(cp, out, "unreadable episode directory")
+            finally:
+                os.chmod(ep, 0o700)
+
+    def test_refuses_other_start_method(self):
+        cp, out = self.runner(start="forkserver")
+        self.assertEqual(cp.returncode, 2)
+        self.assertIn("not fork", cp.stderr)
+        self.assertFalse(out.exists())
 
 
 if __name__ == "__main__":

@@ -12,6 +12,17 @@ is NOT simulated):
   before_meta:E  save_episode of E: video appended, episode metadata not yet
   in_info:E      save_episode of E: while info.json is written, after half its bytes
   after_save:E   right after save_episode of E returns (between episodes)
+  encoder_close:E  save_episode of E: SIGTRAP (not SIGKILL) at the first video encoder close of
+                 E, an approximation on Linux of the macOS libsvtav1 trap of lerobot#5308.  Two hook
+                 points: default encoding, right after LeRobot's encode_video_frames returns (with 2
+                 cameras that is inside a ProcessPoolExecutor worker, which needs the 'fork' start
+                 method to inherit these patches); streaming encoding, right after
+                 _CameraEncoderThread.run returns, i.e. after the thread has put its result on its
+                 queue.  The choice comes from reading PyAV 15.1.0 and LeRobot source (the codec
+                 context, where the report's trap fires, is freed when the stream object is
+                 released); it is not a native trap.  The log line is written and flushed before the
+                 signal; core dumps are turned off first, and if that fails no signal is sent
+                 (selftrap.py, fixture_error line, exit 86).
 Empty CRASH_AT: no kill (reference and resume runs).
 
 The log has one JSON line per recorded frame {"ep","fi","n","h":{key: sha256}} and
@@ -33,6 +44,7 @@ import numpy as np  # noqa: E402
 from lerobot.datasets import dataset_metadata as dm  # noqa: E402
 from lerobot.datasets import dataset_writer as dw  # noqa: E402
 from lerobot.datasets import video_utils as vu  # noqa: E402
+import selftrap  # noqa: E402
 
 LOG = open(os.environ["CRASH_LOG"], "a", buffering=1)
 SPEC = os.environ.get("CRASH_AT", "").split(":") if os.environ.get("CRASH_AT") else []
@@ -54,6 +66,11 @@ def sha(v) -> str:
     if a.dtype == np.float64:
         a = a.astype(np.float32)
     return hashlib.sha256(np.ascontiguousarray(a).tobytes()).hexdigest()[:16]
+
+
+def trap(where: str) -> None:
+    """encoder_close: SIGTRAP to this process (exit 133 on Linux), only with core dumps off."""
+    selftrap.trap(LOG, {"killed": where, "phase": PHASE, "ep": EP, "pid": os.getpid()})
 
 
 _add_frame = dw.DatasetWriter.add_frame
@@ -136,7 +153,30 @@ def write_info(info, local_dir):
     return _orig_write_info(info, local_dir)
 
 
+_encode_video_frames = dw.encode_video_frames
+
+
+def encode_video_frames(imgs_dir, video_path, *a, **k):
+    # non-streaming encode (in-process, or in the ProcessPool worker forked during save_episode)
+    out = _encode_video_frames(imgs_dir, video_path, *a, **k)
+    if PHASE == "encoder_close" and STATE["saving"] == EP:
+        trap(f"encoder_close {EP} {Path(video_path).name}")
+    return out
+
+
+_thread_run = vu._CameraEncoderThread.run
+
+
+def thread_run(self):
+    # streaming: run() returns after putting its result on the queue (after a close, or after an encoder error)
+    _thread_run(self)
+    if PHASE == "encoder_close" and STATE["saving"] == EP:
+        trap(f"encoder_close {EP} streaming {Path(self.video_path).name}")
+
+
 _orig_write_info = dm.write_info
+dw.encode_video_frames = encode_video_frames
+vu._CameraEncoderThread.run = thread_run
 dw.DatasetWriter.add_frame = add_frame
 dw.DatasetWriter.save_episode = save_episode
 dw.DatasetWriter._save_episode_data = save_data

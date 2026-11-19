@@ -1,0 +1,3 @@
+./tmpve_lkn8i
+./tmpve_lkn8i/observation.images.cam0_000.mp4 10690
+images/observation.images.cam0/episode-000000 30

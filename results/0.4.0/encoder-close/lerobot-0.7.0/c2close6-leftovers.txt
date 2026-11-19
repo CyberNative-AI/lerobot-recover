@@ -1,0 +1,4 @@
+./tmpismado6z
+./tmpbol_muz5
+./tmpismado6z/observation.images.cam0_006.mp4 11816
+./tmpbol_muz5/observation.images.cam1_006.mp4 15146
