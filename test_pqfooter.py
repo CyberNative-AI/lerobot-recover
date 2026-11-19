@@ -98,6 +98,19 @@ class TestRebuild(unittest.TestCase):
         self.check([make_table(n, s) for s, n in enumerate([20, 25])], compression="none")
         self.check([make_table(n, s) for s, n in enumerate([20, 25])], compression="zstd")
 
+    def test_intact_file_cut_to_fewer_groups(self):
+        # 0.4.0: an intact file (footer present) whose later episodes are dropped, e.g. for a missing
+        # staged frame; 0.3.1 scanned the old footer as pages and failed with a TypeError
+        tables = [make_table(n, s) for s, n in enumerate([30, 31, 45])]
+        raw = write(tables)
+        tmpl = pqfooter.template_footer(tables[0].schema)
+        for k in (1, 2, 3):
+            new, rows, _ = pqfooter.rebuild(raw, tmpl, max_groups=k)
+            got = pq.ParquetFile(io.BytesIO(new))
+            self.assertEqual(got.num_row_groups, k)
+            for g in range(k):
+                self.assertEqual(got.read_row_group(g).to_pylist(), tables[g].to_pylist())
+
     def test_thrift_roundtrip(self):
         raw = write([make_table(10, 1)])
         fmd = pqfooter.read_footer(raw)

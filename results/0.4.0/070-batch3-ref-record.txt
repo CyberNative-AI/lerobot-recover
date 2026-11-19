@@ -1,0 +1,147 @@
+INFO 2026-11-19 01:32:42 t_record.py:401 {'dataset': {'depth_encoder': {'crf': 30,
+                               'depth_max': 10.0,
+                               'depth_min': 0.01,
+                               'extra_options': {'x265-params': 'lossless=1'},
+                               'fast_decode': 0,
+                               'g': 2,
+                               'pix_fmt': 'gray12le',
+                               'preset': None,
+                               'shift': 3.5,
+                               'use_log': True,
+                               'vcodec': 'hevc',
+                               'video_backend': 'pyav'},
+             'encoder_queue_maxsize': 30,
+             'encoder_threads': None,
+             'episode_time_s': 1,
+             'fps': 30,
+             'no_stamp': True,
+             'num_episodes': 12,
+             'num_image_writer_processes': 0,
+             'num_image_writer_threads_per_camera': 4,
+             'private': None,
+             'push_to_hub': False,
+             'repo_id': 'local/crash',
+             'reset_time_s': 0,
+             'rgb_encoder': {'crf': 30,
+                             'extra_options': {},
+                             'fast_decode': 0,
+                             'g': 2,
+                             'pix_fmt': 'yuv420p',
+                             'preset': 12,
+                             'vcodec': 'libsvtav1',
+                             'video_backend': 'pyav'},
+             'root': '<runs>/batch3/ref/ds',
+             'single_task': 'pick_the_cube',
+             'streaming_encoding': False,
+             'tags': None,
+             'video': True,
+             'video_encoding_batch_size': 3},
+ 'display_compressed_images': False,
+ 'display_data': False,
+ 'display_ip': None,
+ 'display_mode': 'rerun',
+ 'display_port': None,
+ 'play_sounds': False,
+ 'resume': False,
+ 'robot': {'calibration_dir': None,
+           'height': 96,
+           'id': 'm',
+           'num_cameras': 1,
+           'width': 128},
+ 'teleop': {'calibration_dir': None, 'id': 't'}}
+WARNING 2026-11-19 01:32:42 rt_utils.py:102 TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING 2026-11-19 01:32:42 rd_input.py:391 Keyboard controls unavailable: no usable display (Wayland/headless) and stdin is not an interactive terminal (Right/Left/Esc, or n=next, r=re-record, q=quit).
+INFO 2026-11-19 01:32:42 t_record.py:504 Streaming encoding is disabled. If you have capable hardware, consider enabling it for way faster episode saving. --dataset.streaming_encoding=true --dataset.encoder_threads=2 # --dataset.rgb_encoder.vcodec=auto. More info in the documentation: https://huggingface.co/docs/lerobot/streaming_video_encoding
+INFO 2026-11-19 01:32:42 ls/utils.py:151 Recording episode 0
+INFO 2026-11-19 01:32:43 ls/utils.py:151 Reset the environment
+
+Map:   0%|          | 0/30 [00:00<?, ? examples/s]
+Map: 100%|██████████| 30/30 [00:00<00:00, 1840.71 examples/s]
+INFO 2026-11-19 01:32:44 ls/utils.py:151 Recording episode 1
+INFO 2026-11-19 01:32:44 le_timer.py:570 Cadence (episode 0): 29.92 Hz vs 30 Hz target · 30 ticks, 1.0 s measured · 0/29 ticks over the 33.3 ms budget (work mean 0.5 ms, worst 0.7 ms)
+INFO 2026-11-19 01:32:45 ls/utils.py:151 Reset the environment
+
+Map:   0%|          | 0/30 [00:00<?, ? examples/s]
+Map: 100%|██████████| 30/30 [00:00<00:00, 2747.84 examples/s]
+INFO 2026-11-19 01:32:45 ls/utils.py:151 Recording episode 2
+INFO 2026-11-19 01:32:45 le_timer.py:570 Cadence (episode 1): 29.90 Hz vs 30 Hz target · 30 ticks, 1.0 s measured · 0/29 ticks over the 33.3 ms budget (work mean 0.6 ms, worst 1.6 ms)
+INFO 2026-11-19 01:32:46 ls/utils.py:151 Reset the environment
+
+Map:   0%|          | 0/30 [00:00<?, ? examples/s]
+Map: 100%|██████████| 30/30 [00:00<00:00, 2773.89 examples/s]
+INFO 2026-11-19 01:32:46 t_writer.py:401 Batch encoding 3 videos for episodes 0 to 2
+INFO 2026-11-19 01:32:46 t_writer.py:666 Encoding remaining 3 episodes, from episode 0 to 2
+INFO 2026-11-19 01:32:46 t_writer.py:401 Batch encoding 3 videos for episodes 0 to 2
+INFO 2026-11-19 01:32:46 le_timer.py:570 Cadence (final episode): 29.86 Hz vs 30 Hz target · 30 ticks, 1.0 s measured · 0/29 ticks over the 33.3 ms budget (work mean 0.7 ms, worst 2.0 ms)
+INFO 2026-11-19 01:32:46 le_timer.py:617 Cadence summary — whole run, 3 episodes · target 30 Hz (33.3 ms budget per tick): 90 ticks, 87 judged
+  effective cadence: 29.89 Hz over 2.9 s measured
+  ticks over the 33.3 ms work budget: 0/87 (0.0%) — work mean 0.6 ms, worst 2.0 ms
+  ticks whose cadence slipped outside the loop body (sleep overshoot / CPU starvation while pacing): 3
+  loop-body steps (share of measured work):
+    observe      mean   0.17 ms · worst   0.27 ms ·  29.0% of work · 90 calls
+    process_obs  mean   0.03 ms · worst   0.05 ms ·   5.3% of work · 90 calls
+    teleop       mean   0.02 ms · worst   0.03 ms ·   4.0% of work · 90 calls
+    send         mean   0.00 ms · worst   0.00 ms ·   0.2% of work · 90 calls
+    record       mean   0.31 ms · worst   1.73 ms ·  51.6% of work · 90 calls
+  pacing headroom: 32.8 ms slept per tick on average (max 33.9 ms) — near zero means the loop is saturated
+INFO 2026-11-19 01:32:46 ls/utils.py:151 Stop recording
+INFO 2026-11-19 01:32:46 t_writer.py:666 Encoding remaining 3 episodes, from episode 0 to 2
+INFO 2026-11-19 01:32:46 t_writer.py:401 Batch encoding 3 videos for episodes 0 to 2
+Traceback (most recent call last):
+  File "<env>/lib/python3.12/site-packages/lerobot/scripts/lerobot_record.py", line 562, in record
+    dataset.save_episode()
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/lerobot_dataset.py", line 530, in save_episode
+    self._require_writer("save_episode").save_episode(episode_data, parallel_encoding)
+  File "<tool>/crashkit/record_crash.py", line 78, in save_episode
+    _save_episode(self, *a, **k)
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 385, in save_episode
+    self._batch_save_episode_video(start_ep, end_ep)
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 405, in _batch_save_episode_video
+    chunk_idx = self._meta.episodes[start_episode]["data/chunk_index"]
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<env>/lib/python3.12/site-packages/lerobot/scripts/lerobot_record.py", line 508, in record
+    with VideoEncodingManager(dataset):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/video_utils.py", line 1326, in __exit__
+    self.dataset.finalize()
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/lerobot_dataset.py", line 566, in finalize
+    self.writer.finalize()
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 702, in finalize
+    self.flush_pending_videos()
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 670, in flush_pending_videos
+    self._batch_save_episode_video(start_ep, end_ep)
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 405, in _batch_save_episode_video
+    chunk_idx = self._meta.episodes[start_episode]["data/chunk_index"]
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<tool>/crashkit/record_crash.py", line 151, in <module>
+    lerobot_record.main()
+  File "<env>/lib/python3.12/site-packages/lerobot/scripts/lerobot_record.py", line 604, in main
+    record()
+  File "<env>/lib/python3.12/site-packages/lerobot/configs/parser.py", line 468, in wrapper_inner
+    response = fn(cfg, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/lerobot/scripts/lerobot_record.py", line 579, in record
+    dataset.finalize()
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/lerobot_dataset.py", line 566, in finalize
+    self.writer.finalize()
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 702, in finalize
+    self.flush_pending_videos()
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 670, in flush_pending_videos
+    self._batch_save_episode_video(start_ep, end_ep)
+  File "<env>/lib/python3.12/site-packages/lerobot/datasets/dataset_writer.py", line 405, in _batch_save_episode_video
+    chunk_idx = self._meta.episodes[start_episode]["data/chunk_index"]
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+INFO 2026-11-19 01:32:46 t_writer.py:666 Encoding remaining 3 episodes, from episode 0 to 2
+INFO 2026-11-19 01:32:46 t_writer.py:401 Batch encoding 3 videos for episodes 0 to 2

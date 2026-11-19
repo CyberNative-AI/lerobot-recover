@@ -1,0 +1,84 @@
+Mutation control for test_guards.py (0.4.0), host Python 3.14.4, standard library only.
+Mutant = the tested lerobot_recover.py with three changes: O_NOFOLLOW removed from the staged directory opens (staged_dir_fd), video.extra_options passed through by encoder_kwargs, and Recovery.staged_dir opening the dataset root again by its pathname instead of the root handle pinned for the run.
+Expected: the link, extra_options and root-replacement tests fail on an assertion; the frame-link test still passes (frames keep O_NOFOLLOW).
+---
+.....F.........lerobot_recover 0.4.0: /tmp/lr-tmp/tmpj1x7k5zw/ds
+..........lerobot_recover 0.4.0: /tmp/lr-tmp/tmpjvjd3985/ds
+......FF..F.FFFF...........
+======================================================================
+FAIL: test_extra_options_never_taken (test_guards.EncoderFields.test_extra_options_never_taken)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 422, in test_extra_options_never_taken
+    self.assertNotIn("extra_options", kw)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'extra_options' unexpectedly found in {'vcodec': 'hevc', 'pix_fmt': 'yuv420p', 'g': 2, 'crf': 30, 'preset': 12, 'fast_decode': 0, 'extra_options': {'x265-params': 'analysis-save=/x/side.dat'}}
+
+======================================================================
+FAIL: test_camera_link_inside_dataset_refused (test_guards.StagedInputs.test_camera_link_inside_dataset_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 332, in test_camera_link_inside_dataset_refused
+    with self.assertRaises(OSError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_camera_link_outside_refused (test_guards.StagedInputs.test_camera_link_outside_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 337, in test_camera_link_outside_refused
+    with self.assertRaises(OSError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_episode_link_refused (test_guards.StagedInputs.test_episode_link_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 342, in test_episode_link_refused
+    with self.assertRaises(OSError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_images_link_inside_dataset_refused (test_guards.StagedInputs.test_images_link_inside_dataset_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 327, in test_images_link_inside_dataset_refused
+    with self.assertRaises(OSError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_parent_swapped_after_open_not_followed (test_guards.StagedInputs.test_parent_swapped_after_open_not_followed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 363, in test_parent_swapped_after_open_not_followed
+    with self.assertRaises(OSError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: OSError not raised
+
+======================================================================
+FAIL: test_recovery_plan_and_copy_use_the_pinned_root (test_guards.StagedInputs.test_recovery_plan_and_copy_use_the_pinned_root) (how='link')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 391, in test_recovery_plan_and_copy_use_the_pinned_root
+    self.assertEqual(self.read_from(r.staged_dir), b"inside")  # copy
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'OUTSIDE' != b'inside'
+
+======================================================================
+FAIL: test_recovery_plan_and_copy_use_the_pinned_root (test_guards.StagedInputs.test_recovery_plan_and_copy_use_the_pinned_root) (how='dir')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<mutant>/test_guards.py", line 391, in test_recovery_plan_and_copy_use_the_pinned_root
+    self.assertEqual(self.read_from(r.staged_dir), b"inside")  # copy
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'OUTSIDE' != b'inside'
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.832s
+
+FAILED (failures=8)
+rc=1

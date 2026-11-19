@@ -16,6 +16,17 @@ crash we staged, the finished episodes' data rows were still on disk.  This scri
   2. keeps the episodes in order up to the first one whose data or video is
      incomplete; that can include the episode that was being recorded, if its
      data and video were fully written before the crash,
+  2b. for a camera whose video stops before the data does (LeRobot had not
+     encoded those episodes yet, e.g. with --dataset.video_encoding_batch_size
+     above 1, lerobot#2404), encodes the episodes LeRobot left as staged PNG
+     frames (images/<camera>/episode-NNNNNN/) with LeRobot's own encoder and
+     the dataset's checked encoder settings (codec, pixel format, GOP, CRF,
+     preset, fast-decode; never free-form codec options), one video file per
+     episode and camera.  It does this in order, for each episode whose staged
+     directory, reached without following any link, holds exactly its frame
+     count of whole PNG frames of the camera's size, and stops at the first one
+     that does not (--no-staged-frames turns this off).
+     These frames are re-encoded, so they are not byte copies of anything.
   3. regenerates meta/episodes, info.json, stats.json and tasks.parquet with
      LeRobot's own metadata writer, reusing the original per-episode rows
      (stats, video timestamps) wherever they can be read back,
@@ -76,7 +87,7 @@ os.environ["HF_DATASETS_OFFLINE"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pqfooter  # noqa: E402
 
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 SCRATCH_SUFFIX = ".recover-tmp"
 # environment variables that name where libraries put temp or cache files during the run
 SCRATCH_ENV = ("TMPDIR", "TORCHINDUCTOR_CACHE_DIR", "TRITON_CACHE_DIR")
@@ -326,12 +337,149 @@ def decode_frames(path: Path, first: int, indices: list[int], out_dir: Path) -> 
     return [paths[i] for i in indices]
 
 
+# --------------------------------------------------------- staged frames ---
+
+
+@contextlib.contextmanager
+def working_dir(d: Path):
+    """Run LeRobot's encoder from inside `d` with relative names we choose: it globs its input
+    directory and passes the output name to av.open, so a user path with glob characters or a
+    protocol prefix never reaches either."""
+    old = os.getcwd()
+    os.chdir(d)
+    try:
+        yield
+    finally:
+        os.chdir(old)
+
+
+def frame_hw(feature: dict) -> tuple[int, int]:
+    """(height, width) of a video feature, from its shape and names."""
+    shape = list(feature["shape"])
+    names = list(feature.get("names") or [])
+    if len(shape) == 3 and names[:1] == ["channels"]:
+        return int(shape[1]), int(shape[2])
+    return int(shape[0]), int(shape[1])
+
+
+def open_root(root: Path) -> int:
+    """Directory handle of the dataset root, opened once per run without following a link.  The
+    staged-frame plan and copy both open their directories relative to this handle, so replacing
+    the root pathname during the run cannot point either stage at another tree."""
+    return os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+
+
+def staged_dir_fd(root_fd: int, vk: str, e: int) -> int | None:
+    """Open images/<vk>/episode-<e>/ one component at a time from the open dataset root root_fd,
+    never following a link (O_NOFOLLOW on each directory).  Returns a new directory handle (root_fd
+    stays open), or None if a component does not exist.  OSError if a component is a link, not a
+    directory, or the camera key is not one plain name."""
+    if not vk or "/" in vk or "\0" in vk or vk in (".", ".."):
+        raise OSError(f"camera key {vk!r} is not one plain directory name")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = -1
+    try:
+        for part in ("images", vk, f"episode-{e:06d}"):
+            try:
+                nfd = os.open(part, flags, dir_fd=root_fd if fd < 0 else fd)
+            except FileNotFoundError:
+                return None
+            if fd >= 0:
+                os.close(fd)
+            fd = nfd
+        out, fd = fd, -1
+        return out
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
+def read_frame_at(dfd: int, name: str) -> bytes:
+    """Bytes of one staged frame `name` in the open directory dfd, opened without following a
+    link; must be a regular file."""
+    if "/" in name or name in (".", ".."):
+        raise OSError(f"{name!r} is not a plain file name")
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dfd)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("not a regular file")
+        chunks = []
+        while chunk := os.read(fd, 1 << 20):
+            chunks.append(chunk)
+        return b"".join(chunks)
+    finally:
+        os.close(fd)
+
+
+# Encoder settings taken from a dataset's info.json, by field: only these typed values reach
+# LeRobot's encoder.  Free-form codec options (video.extra_options) and the backend name are never
+# taken from the dataset: some codec options name files the encoder would read or write.
+ENCODER_CODECS = {"av1", "libsvtav1", "libaom-av1", "h264", "hevc"}
+ENCODER_PRESET_NAMES = {"ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow",
+                        "slower", "veryslow", "placebo"}
+
+
+def encoder_kwargs(vinfo: dict | None) -> tuple[dict, list[str]]:
+    """(RGBEncoderConfig keyword arguments, names of info.json fields not used) for a camera's
+    info.json video info.  Each field is kept only if it is one of the checked types and ranges."""
+    vinfo = vinfo or {}
+    kw: dict = {}
+    ignored: list[str] = []
+
+    def is_int(v):
+        return isinstance(v, int) and not isinstance(v, bool)
+
+    checks = {
+        "video.codec": ("vcodec", lambda v: isinstance(v, str) and v in ENCODER_CODECS),
+        "video.pix_fmt": ("pix_fmt", lambda v: isinstance(v, str) and 0 < len(v) <= 24
+                          and v.isascii() and v.isalnum() and v == v.lower()),
+        "video.g": ("g", lambda v: is_int(v) and 1 <= v <= 10000),
+        "video.crf": ("crf", lambda v: (is_int(v) or isinstance(v, float)) and 0 <= v <= 63),
+        "video.preset": ("preset", lambda v: (is_int(v) and -2 <= v <= 13)
+                         or (isinstance(v, str) and v in ENCODER_PRESET_NAMES)),
+        "video.fast_decode": ("fast_decode", lambda v: is_int(v) and 0 <= v <= 2),
+    }
+    for key, (field, ok) in checks.items():
+        v = vinfo.get(key)
+        if v is None:
+            continue
+        if ok(v):
+            kw[field] = v
+        else:
+            ignored.append(key)
+    if vinfo.get("video.extra_options"):
+        ignored.append("video.extra_options")
+    if vinfo.get("video.video_backend") not in (None, "pyav"):
+        ignored.append("video.video_backend")
+    return kw, ignored
+
+
+def check_png(raw: bytes, hw: tuple[int, int]) -> str | None:
+    """None if `raw` is a whole PNG of height x width hw; else why not."""
+    import PIL.Image
+
+    try:
+        with PIL.Image.open(io.BytesIO(raw)) as im:
+            if im.format != "PNG":
+                return f"not a PNG ({im.format})"
+            if (im.height, im.width) != hw:
+                return f"{im.width}x{im.height}, camera is {hw[1]}x{hw[0]}"
+            im.load()  # decodes every byte: a cut-off file fails here
+    except Exception as e:
+        return f"unreadable ({type(e).__name__}: {e})"
+    return None
+
+
 # -------------------------------------------------------------- recovery ---
+
+
+NOTHING = "no complete episode (data + video, or data + staged frames) found; nothing to write"
 
 
 class Recovery:
     def __init__(self, root: Path, out: Path, repo_id: str):
         self.root = root
+        self.root_fd = open_root(root)  # pinned for the run; see staged_dir
         self.out = out
         self.repo_id = repo_id
         self.notes: list[str] = []
@@ -339,6 +487,12 @@ class Recovery:
         self.recompute = False
         self.video_src: dict[Path, Path] = {}
         self.video_copies: list[Path] = []  # opt-in, see video_copy_candidates
+        self.use_staged = True
+        self.staged: dict[tuple[str, int], list[str]] = {}  # (video key, episode) -> frame names
+        self.staged_files: dict[str, dict[int, Path]] = {}  # video key -> episode -> virtual video path
+        self.plan_keep: int | None = None
+        self.plan_dropped: str | None = None
+        self.video_pts: dict[Path, list[float]] = {}
 
     # -- inputs
     def load_info(self, info_from: Path | None = None):
@@ -452,10 +606,12 @@ class Recovery:
                 rows[int(r["episode_index"])] = r
         return rows
 
-    def scan_videos(self, old_rows):
-        """Assign every episode to its video file range; cut the episode list at the first gap."""
+    def scan_videos(self, old_rows, keys=None, quiet=False):
+        """Assign every episode to its video file range; cut the episode list at the first gap.
+        Where a camera's own video files stop, its episodes continue in the files encoded from
+        staged frames (see encode_staged), if there are any for that episode."""
         keep = len(self.episodes)
-        for vk in self.video_keys:
+        for vk in keys or self.video_keys:
             files = dataset_files(self.root, f"videos/{vk}/chunk-*/file-*.mp4")
             info = []
             for f in files:
@@ -476,33 +632,44 @@ class Recovery:
                             st = f"cut off; using complete copy {VIDEO_COPY_NAMED.get(found[0], found[0])}"
                             pts = found[1]
                 info.append((f, pts, st))
-                log(f"  {f.relative_to(self.root)}: {st}, {len(pts) if pts else 0} frames")
+                if not quiet:
+                    log(f"  {f.relative_to(self.root)}: {st}, {len(pts) if pts else 0} frames")
+            staged = self.staged_files.get(vk, {})
             fi = 0
             used = 0  # frames consumed in current file
+            staged_mode = False
             for e, ep in enumerate(self.episodes):
                 if e >= keep:
                     break
                 n = ep["length"]
-                while fi < len(info) and info[fi][1] is not None and used == len(info[fi][1]) and used > 0:
-                    fi, used = fi + 1, 0
-                if fi >= len(info) or info[fi][1] is None:
-                    why = "video file missing" if fi >= len(info) else f"{info[fi][0].name} {info[fi][2]}"
-                    self.dropped.append(f"episode {e}: no {vk} video ({why})")
+                while True:
+                    while fi < len(info) and info[fi][1] is not None and used == len(info[fi][1]) and used > 0:
+                        fi, used = fi + 1, 0
+                    gap = None
+                    if fi >= len(info) or info[fi][1] is None:
+                        why = "video file missing" if fi >= len(info) else f"{info[fi][0].name} {info[fi][2]}"
+                        gap = f"episode {e}: no {vk} video ({why})"
+                    elif len(info[fi][1]) - used < n:
+                        gap = (f"episode {e}: {vk} video has {len(info[fi][1]) - used} of {n} frames in "
+                               f"{info[fi][0].relative_to(self.root)}")
+                    if gap and not staged_mode and e in staged:
+                        # from here on this camera's episodes come from staged frames, in order
+                        info = [(staged[x], self.video_pts[staged[x]], "encoded from staged frames")
+                                for x in sorted(staged) if x >= e]
+                        fi, used, staged_mode = 0, 0, True
+                        continue
+                    break
+                if gap:
+                    self.dropped.append(gap)
                     keep = e
                     break
                 f, pts, _ = info[fi]
-                if len(pts) - used < n:
-                    self.dropped.append(
-                        f"episode {e}: {vk} video has {len(pts) - used} of {n} frames in {f.relative_to(self.root)}"
-                    )
-                    keep = e
-                    break
                 frm = 0.0 if used == 0 else ep_prev_to
                 # Same convention as LeRobot: from = previous episode's to; to = from + episode duration.
                 nxt = pts[used + n] if used + n < len(pts) else None
                 dur = (nxt - pts[used]) if nxt is not None else (pts[-1] - pts[used] + 1.0 / self.fps)
-                old = old_rows.get(e)
-                if old is not None and f"videos/{vk}/from_timestamp" in old:
+                old = None if staged_mode else old_rows.get(e)
+                if old is not None and old.get(f"videos/{vk}/from_timestamp") is not None:
                     if (
                         old[f"videos/{vk}/chunk_index"] != int(f.parent.name.split("-")[1])
                         or old[f"videos/{vk}/file_index"] != int(f.stem.split("-")[1])
@@ -524,6 +691,160 @@ class Recovery:
                 used += n
         if keep < len(self.episodes):
             self.episodes = self.episodes[:keep]
+
+    def close(self):
+        if self.root_fd >= 0:
+            os.close(self.root_fd)
+            self.root_fd = -1
+
+    # -- staged frames (episodes LeRobot had not encoded yet)
+    def staged_dir(self, vk: str, e: int) -> int | None:
+        """images/<vk>/episode-<e>/ opened from the root handle pinned for this run; the plan and
+        the copy both come here."""
+        return staged_dir_fd(self.root_fd, vk, e)
+
+    def staged_frames(self, vk: str, e: int, n: int) -> tuple[list[str] | None, str | None]:
+        """(frame file names, None) if images/<vk>/episode-<e>/ holds exactly frames 0..n-1 as whole
+        PNGs of the camera's size; else (None, why not), or (None, None) if there is no such dir."""
+        rel = f"images/{vk}/episode-{e:06d}"
+        try:
+            dfd = self.staged_dir(vk, e)
+        except OSError as ex:
+            return None, f"{rel} is not a directory inside the dataset reached without links ({ex})"
+        if dfd is None:
+            return None, None
+        try:
+            want = [f"frame-{i:06d}.png" for i in range(n)]
+            have = sorted(x for x in os.listdir(dfd) if x.startswith("frame-"))
+            if have != want:
+                return None, (f"{rel} holds {len(have)} frame files, the episode has {n} frames "
+                              f"(frame-000000.png to frame-{n - 1:06d}.png expected)")
+            hw = frame_hw(self.features[vk])
+            for name in want:
+                try:
+                    why = check_png(read_frame_at(dfd, name), hw)
+                except OSError as ex:
+                    why = f"not readable as a regular file ({ex})"
+                if why:
+                    return None, f"{rel}/{name}: {why}"
+            return want, None
+        finally:
+            os.close(dfd)
+
+    def plan_staged(self):
+        """Which episodes can come from staged frames.  Per camera: the episodes after the last one
+        its own video files hold, in order, while their staged directory is complete.  Sets
+        self.staged and self.plan_keep (episodes that would be kept)."""
+        full = [dict(ep) for ep in self.episodes]
+        saved = (list(self.dropped), list(self.notes))
+        keep = len(full)
+        for vk in self.video_keys:
+            self.episodes = [dict(ep) for ep in full]
+            self.dropped = []
+            self.scan_videos({}, keys=[vk], quiet=True)
+            e = len(self.episodes)  # first episode this camera's video files cannot serve
+            reason = self.dropped[-1] if self.dropped else None
+            while e < keep:
+                names, why = self.staged_frames(vk, e, full[e]["length"]) if self.use_staged else (None, None)
+                if names is None:
+                    if why:
+                        reason = f"episode {e}: {vk} staged frames not used: {why}"
+                        saved[1].append(reason)
+                    elif e > len(self.episodes):
+                        reason = f"episode {e}: no {vk} video and no staged frames"
+                    break
+                self.staged[(vk, e)] = names
+                e += 1
+            if e < keep:
+                keep, self.plan_dropped = e, reason
+        self.staged = {k: v for k, v in self.staged.items() if k[1] < keep}
+        self.episodes, (self.dropped, self.notes) = full, saved
+        self.plan_keep = keep
+        n_eps = len({e for _, e in self.staged})
+        if n_eps:
+            log(f"  staged frames: {n_eps} episodes can be encoded from images/ (episodes "
+                f"{min(e for _, e in self.staged)} to {max(e for _, e in self.staged)})")
+
+    def encoder_for(self, vk: str):
+        """LeRobot's encoder settings for this camera: the checked fields of info.json (see
+        encoder_kwargs) when an earlier episode was encoded (LeRobot records them there), else
+        LeRobot's defaults."""
+        from lerobot.configs.video import RGBEncoderConfig
+
+        vinfo = self.features[vk].get("info") or None
+        kw, ignored = encoder_kwargs(vinfo)
+        enc = RGBEncoderConfig(**kw)
+        src = "info.json" if kw.get("vcodec") else "LeRobot defaults (info.json names none)"
+        if ignored:
+            src += "; not used from info.json: " + ", ".join(ignored)
+        return enc, src
+
+    def encode_staged(self, work: Path):
+        """Encode every planned staged episode with LeRobot's encode_video_frames, one file per
+        episode and camera, placed after the camera's existing files.  The frames are first copied
+        into `work`, each directory opened from the dataset root and each file through its
+        directory's handle, never following a link; the encoder reads only those copies."""
+        from lerobot.datasets.utils import update_chunk_file_indices
+        from lerobot.datasets.video_utils import encode_video_frames, get_video_info
+
+        self.video_pts: dict[Path, list[float]] = {}
+        chunks_size = self.info.get("chunks_size") or 1000
+        for ki, vk in enumerate(self.video_keys):
+            eps = sorted(e for k, e in self.staged if k == vk)
+            if not eps:
+                continue
+            enc, enc_src = self.encoder_for(vk)
+            existing = dataset_files(self.root, f"videos/{vk}/chunk-*/file-*.mp4")
+            if existing:
+                last = max((int(f.parent.name.split("-")[1]), int(f.stem.split("-")[1])) for f in existing)
+                chunk, fidx = update_chunk_file_indices(last[0], last[1], chunks_size)
+            else:
+                chunk, fidx = 0, 0
+            hw = frame_hw(self.features[vk])
+            self.staged_files[vk] = {}
+            for e in eps:
+                d = self.root / "images" / vk / f"episode-{e:06d}"
+                job = work / f"v{ki}-e{e:06d}"
+                (job / "frames").mkdir(parents=True, mode=0o700)
+                try:  # opened again from the pinned root without links, as in the plan
+                    dfd = self.staged_dir(vk, e)
+                    if dfd is None:
+                        raise OSError("no longer there")
+                except OSError as ex:
+                    raise SystemExit(f"{d.relative_to(self.root)} changed during the run ({ex}); run again")
+                try:
+                    for name in self.staged[(vk, e)]:
+                        try:
+                            raw = read_frame_at(dfd, name)
+                        except OSError as ex:
+                            raise SystemExit(f"{d.relative_to(self.root)}/{name} changed during the run ({ex}); run again")
+                        why = check_png(raw, hw)
+                        if why:  # changed since the plan
+                            raise SystemExit(f"{d.relative_to(self.root)}/{name} changed during the run: {why}; run again")
+                        (job / "frames" / name).write_bytes(raw)
+                finally:
+                    os.close(dfd)
+                with working_dir(job):
+                    encode_video_frames("frames", "episode.mp4", self.fps, video_encoder=enc, overwrite=True)
+                out_mp4 = job / "episode.mp4"
+                shutil.rmtree(job / "frames")
+                pts, st = video_frames(out_mp4)
+                if st != "ok" or pts is None or len(pts) != len(self.staged[(vk, e)]):
+                    raise SystemExit(f"encoding {d.relative_to(self.root)} gave {len(pts or [])} frames ({st})")
+                virtual = self.root / f"videos/{vk}/chunk-{chunk:03d}/file-{fidx:03d}.mp4"
+                self.video_src[virtual] = out_mp4
+                self.video_pts[virtual] = pts
+                self.staged_files[vk][e] = virtual
+                chunk, fidx = update_chunk_file_indices(chunk, fidx, chunks_size)
+            if not self.features[vk].get("info"):
+                vi = get_video_info(self.video_src[self.staged_files[vk][eps[0]]], video_encoder=enc)
+                self.features[vk]["info"] = vi
+                self.info["features"][vk]["info"] = json.loads(json.dumps(vi, default=str))
+            self.notes.append(
+                f"{vk}: episodes {eps[0]} to {eps[-1]} encoded from staged frames in images/ with "
+                f"{enc.vcodec} {enc.pix_fmt} (crf {enc.crf}, g {enc.g}; settings from {enc_src}); "
+                "re-encoded, so not byte copies of anything"
+            )
 
     # -- per-episode stats
     def episode_stats(self, ep, old_rows, tmp: Path):
@@ -643,11 +964,15 @@ class Recovery:
         tmp = scratch / "work"
         tmp.mkdir(mode=0o700)
         try:
+            # Episodes LeRobot left as staged frames: encode them first, so the scan below
+            # places them like any other video file.
+            if self.staged:
+                self.encode_staged(tmp / "staged")
             # Pass 1: learn the episodes-metadata schema from one replayed episode,
             # then read back the original rows of the cut-off metadata file with it.
             self.scan_videos({})
             if not self.episodes:
-                raise SystemExit("no complete episode (data + video) found; nothing to write")
+                raise SystemExit(NOTHING)
             probe_root = tmp / "probe"
             self.replay_meta(probe_root, self.episodes[:1], {}, tmp / "frames")
             meta_files = sorted(probe_root.glob("meta/episodes/chunk-*/file-*.parquet"))
@@ -656,7 +981,7 @@ class Recovery:
             # the probe used recomputed timestamps; redo video placement with original rows
             self.scan_videos(old_rows)
             if not self.episodes:
-                raise SystemExit("no complete episode (data + video) found; nothing to write")
+                raise SystemExit(NOTHING)
             # LeRobot's metadata writer needs a new root: build there, then move it in
             build = tmp / "build"
             sources = self.replay_meta(build, self.episodes, old_rows, tmp / "frames")
@@ -843,6 +1168,9 @@ def main(argv=None):
                     help="opt-in: LeRobot's temporary joined video file from this recording (a regular file you own "
                          "that others cannot write to; not a directory), to use when a dataset video file was cut "
                          "off while being moved into place; repeatable, one file per camera")
+    ap.add_argument("--no-staged-frames", action="store_true",
+                    help="do not encode episodes from the staged PNG frames in images/ (LeRobot leaves them there "
+                         "when it had not encoded an episode yet, e.g. with video_encoding_batch_size above 1)")
     ap.add_argument("--recompute", action="store_true", help="ignore original episode rows; recompute stats and timestamps")
     ap.add_argument("--no-verify", action="store_true", help="skip loading the result with LeRobotDataset")
     a = ap.parse_args(argv)
@@ -891,6 +1219,14 @@ def run(a, root: Path, out: Path, scratch: Path) -> int:
     repo_id = a.repo_id or f"local/{root.name}"
     log(f"lerobot_recover {VERSION}: {root}")
     r = Recovery(root, out, repo_id)
+    try:
+        return run_recovery(a, r, out, scratch)
+    finally:
+        r.close()
+
+
+def run_recovery(a, r: "Recovery", out: Path, scratch: Path) -> int:
+    repo_id = r.repo_id
     r.recompute = a.recompute
     r.video_copies = video_copy_candidates(a.video_copy)
     for c in r.video_copies:
@@ -900,15 +1236,21 @@ def run(a, root: Path, out: Path, scratch: Path) -> int:
     r.load_tasks()
     log(f"info.json says {r.info.get('total_episodes')} episodes, {r.info.get('total_frames')} frames")
     r.scan_data()
+    r.use_staged = not a.no_staged_frames
+    r.plan_staged()
     if a.dry_run:
-        r.scan_videos({})
-        log(f"estimate before the metadata replay and check: would keep {len(r.episodes)} episodes; "
-            f"dropped: {r.dropped or 'none'}")
+        n_st = len({e for _, e in r.staged})
+        log(f"estimate before the metadata replay and check: would keep {r.plan_keep} episodes"
+            + (f" ({n_st} encoded from staged frames)" if n_st else "")
+            + f"; dropped: {r.plan_dropped or 'none'}")
         for n in r.notes:
             log(f"note: {n}")
         return 0
     sources = r.write(scratch)
     log(f"kept {len(r.episodes)} episodes ({sum(e['length'] for e in r.episodes)} frames) in {out}")
+    n_st = len({e for _, e in r.staged})
+    if n_st:
+        log(f"encoded from staged frames: {n_st} episodes (new video files; see note)")
     log(f"episode stats: {sources['original']} original, {sources['recomputed']} recomputed")
     for d in r.dropped:
         log(f"dropped {d}")

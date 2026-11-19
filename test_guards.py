@@ -7,6 +7,7 @@ group has a control that shows the check is not refusing everything.
 import hashlib
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -267,6 +268,172 @@ class VideoCopyOptIn(unittest.TestCase):
         self.assertEqual(f.read_bytes()[:18], b"another recording ", "the name was not replaced")
         self.assertEqual(Path(got[0]).read_bytes(), checked, "the run would read the file put in place after the check")
         self.assertTrue(lr.inside(Path(got[0]).resolve(), self.scratch.resolve()), "the copy is not in the scratch dir")
+
+
+class StagedInputs(unittest.TestCase):
+    """Staged frames are reached from the dataset root one directory at a time, never through a
+    link at any level (images/, the camera directory, the episode directory or the frame), and
+    always from the root handle opened once for the run."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.root = self.base / "ds"
+        self.ep = self.root / "images" / "cam" / "episode-000000"
+        self.ep.mkdir(parents=True)
+        (self.ep / "frame-000000.png").write_bytes(b"inside")
+        self.outside = self.base / "outside" / "images" / "cam" / "episode-000000"
+        self.outside.mkdir(parents=True)
+        (self.outside / "frame-000000.png").write_bytes(b"OUTSIDE")
+        self.inner = self.root / "elsewhere"  # a second copy inside the dataset, for links that stay inside
+        shutil.copytree(self.root / "images", self.inner)
+        self.rfd = lr.open_root(self.root)
+
+    def tearDown(self):
+        os.close(self.rfd)
+        self.tmp.cleanup()
+
+    def read_from(self, open_dir):
+        fd = open_dir("cam", 0)
+        self.assertIsNotNone(fd)
+        try:
+            return lr.read_frame_at(fd, "frame-000000.png")
+        finally:
+            os.close(fd)
+
+    def read(self):
+        return self.read_from(lambda vk, e: lr.staged_dir_fd(self.rfd, vk, e))
+
+    def replace_root(self, how):
+        self.root.rename(self.base / "ds-old")
+        if how == "link":
+            self.root.symlink_to(self.base / "outside")
+        else:
+            (self.base / "outside").rename(self.root)
+
+    def relink(self, p: Path, target: Path):
+        shutil.rmtree(p)
+        p.symlink_to(target)
+
+    def test_control_plain_directories_read(self):
+        self.assertEqual(self.read(), b"inside")
+
+    def test_control_missing_directory_is_none(self):
+        self.assertIsNone(lr.staged_dir_fd(self.rfd, "cam", 1))
+        self.assertIsNone(lr.staged_dir_fd(self.rfd, "other", 0))
+
+    def test_images_link_inside_dataset_refused(self):
+        self.relink(self.root / "images", self.inner)
+        with self.assertRaises(OSError):
+            self.read()
+
+    def test_camera_link_inside_dataset_refused(self):
+        self.relink(self.root / "images" / "cam", self.inner / "cam")
+        with self.assertRaises(OSError):
+            self.read()
+
+    def test_camera_link_outside_refused(self):
+        self.relink(self.root / "images" / "cam", self.outside.parent)
+        with self.assertRaises(OSError):
+            self.read()
+
+    def test_episode_link_refused(self):
+        self.relink(self.ep, self.outside)
+        with self.assertRaises(OSError):
+            self.read()
+
+    def test_frame_link_refused(self):
+        (self.ep / "frame-000000.png").unlink()
+        (self.ep / "frame-000000.png").symlink_to(self.outside / "frame-000000.png")
+        with self.assertRaises(OSError):
+            self.read()
+
+    def test_camera_key_with_separator_refused(self):
+        for vk in ("../outside/images/cam", "a/b", "..", ""):
+            with self.assertRaises(OSError):
+                lr.staged_dir_fd(self.rfd, vk, 0)
+
+    def test_parent_swapped_after_open_not_followed(self):
+        # the plan opened the chain; a later swap of the camera directory for a link must not
+        # redirect a fresh open (the copy step opens the chain again the same way)
+        fd = lr.staged_dir_fd(self.rfd, "cam", 0)
+        os.close(fd)
+        (self.root / "images" / "cam").rename(self.root / "images" / "cam-old")
+        (self.root / "images" / "cam").symlink_to(self.outside.parent)
+        with self.assertRaises(OSError):
+            self.read()
+
+
+    def test_root_link_refused(self):
+        link = self.base / "ds-link"
+        link.symlink_to(self.root)
+        with self.assertRaises(OSError):
+            lr.open_root(link)
+
+    def test_root_replaced_after_pin_reads_pinned_tree(self):
+        # the root pathname is replaced (by a link, or by another directory) after the handle was
+        # pinned: later opens still read the pinned dataset, not the tree now at that pathname
+        for how in ("link", "dir"):
+            with self.subTest(how=how):
+                self.tearDown()
+                self.setUp()
+                self.replace_root(how)
+                self.assertEqual(self.read(), b"inside")
+
+    def test_recovery_plan_and_copy_use_the_pinned_root(self):
+        # Recovery.staged_dir is the one route for the plan and the copy (staged_frames, write)
+        for how in ("link", "dir"):
+            with self.subTest(how=how):
+                r = lr.Recovery(self.root, self.base / "out", "local/t")
+                try:
+                    self.assertEqual(self.read_from(r.staged_dir), b"inside")  # plan
+                    self.replace_root(how)
+                    self.assertEqual(self.read_from(r.staged_dir), b"inside")  # copy
+                finally:
+                    r.close()
+                    self.tearDown()
+                    self.setUp()
+
+
+class EncoderFields(unittest.TestCase):
+    """Only checked, typed encoder fields come from a dataset's info.json."""
+
+    ORDINARY = {"video.codec": "av1", "video.pix_fmt": "yuv420p", "video.g": 2, "video.crf": 30,
+                "video.preset": 12, "video.fast_decode": 0, "video.video_backend": "pyav",
+                "video.extra_options": {}, "video.height": 48, "video.width": 64, "video.fps": 30}
+
+    def test_control_ordinary_fields_kept(self):
+        kw, ignored = lr.encoder_kwargs(self.ORDINARY)
+        self.assertEqual(kw, {"vcodec": "av1", "pix_fmt": "yuv420p", "g": 2, "crf": 30, "preset": 12, "fast_decode": 0})
+        self.assertEqual(ignored, [])
+
+    def test_control_h264_name_preset_kept(self):
+        kw, _ = lr.encoder_kwargs({"video.codec": "h264", "video.preset": "medium", "video.crf": 23.5})
+        self.assertEqual(kw, {"vcodec": "h264", "preset": "medium", "crf": 23.5})
+
+    def test_none_and_empty(self):
+        self.assertEqual(lr.encoder_kwargs(None), ({}, []))
+        self.assertEqual(lr.encoder_kwargs({}), ({}, []))
+
+    def test_extra_options_never_taken(self):
+        info = dict(self.ORDINARY, **{"video.codec": "hevc",
+                                      "video.extra_options": {"x265-params": "analysis-save=/x/side.dat"}})
+        kw, ignored = lr.encoder_kwargs(info)
+        self.assertNotIn("extra_options", kw)
+        self.assertIn("video.extra_options", ignored)
+        self.assertNotIn("/x/side.dat", repr(kw))
+
+    def test_backend_never_taken(self):
+        kw, ignored = lr.encoder_kwargs({"video.video_backend": "other"})
+        self.assertEqual(kw, {})
+        self.assertEqual(ignored, ["video.video_backend"])
+
+    def test_untyped_or_out_of_range_fields_dropped(self):
+        bad = {"video.codec": "hevc_nvenc", "video.pix_fmt": "yuv420p:x=/tmp/f", "video.g": True,
+               "video.crf": "30", "video.preset": "slow:stats=/tmp/s", "video.fast_decode": 9}
+        kw, ignored = lr.encoder_kwargs(bad)
+        self.assertEqual(kw, {})
+        self.assertEqual(sorted(ignored), sorted(bad))
 
 
 class ResumeHint(unittest.TestCase):

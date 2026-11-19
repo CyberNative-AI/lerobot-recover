@@ -1,0 +1,146 @@
+
+--- stderr
+INFO 2026-11-19 01:52:43 t_record.py:401 {'dataset': {'depth_encoder': {'crf': 30,
+                               'depth_max': 10.0,
+                               'depth_min': 0.01,
+                               'extra_options': {'x265-params': 'lossless=1'},
+                               'fast_decode': 0,
+                               'g': 2,
+                               'pix_fmt': 'gray12le',
+                               'preset': None,
+                               'shift': 3.5,
+                               'use_log': True,
+                               'vcodec': 'hevc',
+                               'video_backend': 'pyav'},
+             'encoder_queue_maxsize': 30,
+             'encoder_threads': None,
+             'episode_time_s': 1,
+             'fps': 30,
+             'no_stamp': True,
+             'num_episodes': 2,
+             'num_image_writer_processes': 0,
+             'num_image_writer_threads_per_camera': 4,
+             'private': None,
+             'push_to_hub': False,
+             'repo_id': 'local/crash',
+             'reset_time_s': 0,
+             'rgb_encoder': {'crf': 30,
+                             'extra_options': {},
+                             'fast_decode': 0,
+                             'g': 2,
+                             'pix_fmt': 'yuv420p',
+                             'preset': 12,
+                             'vcodec': 'libsvtav1',
+                             'video_backend': 'pyav'},
+             'root': '<runs>/rb3/chk/recovered',
+             'single_task': 'pick_the_cube',
+             'streaming_encoding': False,
+             'tags': None,
+             'video': True,
+             'video_encoding_batch_size': 3},
+ 'display_compressed_images': False,
+ 'display_data': False,
+ 'display_ip': None,
+ 'display_mode': 'rerun',
+ 'display_port': None,
+ 'play_sounds': False,
+ 'resume': True,
+ 'robot': {'calibration_dir': None,
+           'height': 96,
+           'id': 'm',
+           'num_cameras': 1,
+           'width': 128},
+ 'teleop': {'calibration_dir': None, 'id': 't'}}
+WARNING 2026-11-19 01:52:43 rt_utils.py:102 TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING 2026-11-19 01:52:43 rd_input.py:391 Keyboard controls unavailable: no usable display (Wayland/headless) and stdin is not an interactive terminal (Right/Left/Esc, or n=next, r=re-record, q=quit).
+INFO 2026-11-19 01:52:43 t_record.py:504 Streaming encoding is disabled. If you have capable hardware, consider enabling it for way faster episode saving. --dataset.streaming_encoding=true --dataset.encoder_threads=2 # --dataset.rgb_encoder.vcodec=auto. More info in the documentation: https://huggingface.co/docs/lerobot/streaming_video_encoding
+INFO 2026-11-19 01:52:43 ls/utils.py:151 Recording episode 3
+WARNING 2026-11-19 01:52:44 le_timer.py:407 Control loop is running slower (16.9 Hz) than the target FPS (30 Hz). Dataset frames might be dropped and robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-11-19 01:52:44 ls/utils.py:151 Reset the environment
+
+Map:   0%|          | 0/21 [00:00<?, ? examples/s]
+Map: 100%|██████████| 21/21 [00:00<00:00, 292.21 examples/s]
+INFO 2026-11-19 01:52:44 ls/utils.py:151 Recording episode 4
+INFO 2026-11-19 01:52:44 le_timer.py:570 Cadence (episode 3): 20.49 Hz vs 30 Hz target · 21 ticks, 1.0 s measured · 1/20 ticks over the 33.3 ms budget (work mean 5.7 ms, worst 59.1 ms)
+
+Map:   0%|          | 0/26 [00:00<?, ? examples/s]
+Map: 100%|██████████| 26/26 [00:00<00:00, 370.18 examples/s]
+INFO 2026-11-19 01:52:46 t_writer.py:666 Encoding remaining 2 episodes, from episode 3 to 4
+INFO 2026-11-19 01:52:46 t_writer.py:401 Batch encoding 3 videos for episodes 3 to 4
+INFO 2026-11-19 01:52:46 le_timer.py:570 Cadence (episode 4): 25.01 Hz vs 30 Hz target · 26 ticks, 1.0 s measured · 0/25 ticks over the 33.3 ms budget (work mean 0.8 ms, worst 3.5 ms)
+INFO 2026-11-19 01:52:46 le_timer.py:617 Cadence summary — whole run, 2 episodes · target 30 Hz (33.3 ms budget per tick): 47 ticks, 45 judged
+  effective cadence: 22.78 Hz over 2.0 s measured
+  ticks over the 33.3 ms work budget: 1/45 (2.2%) — work mean 2.9 ms, worst 59.1 ms
+  ticks whose cadence slipped outside the loop body (sleep overshoot / CPU starvation while pacing): 24
+  loop-body steps (share of measured work):
+    observe      mean   0.19 ms · worst   0.91 ms ·   6.5% of work · 47 calls
+    process_obs  mean   0.06 ms · worst   1.49 ms ·   2.1% of work · 47 calls
+    teleop       mean   0.02 ms · worst   0.03 ms ·   0.8% of work · 47 calls
+    send         mean   0.00 ms · worst   0.00 ms ·   0.1% of work · 47 calls
+    record       mean   2.62 ms · worst  58.79 ms ·  88.6% of work · 47 calls
+  pacing headroom: 41.1 ms slept per tick on average (max 94.9 ms) — near zero means the loop is saturated
+INFO 2026-11-19 01:52:46 ls/utils.py:151 Stop recording
+INFO 2026-11-19 01:52:46 t_writer.py:666 Encoding remaining 2 episodes, from episode 3 to 4
+INFO 2026-11-19 01:52:46 t_writer.py:401 Batch encoding 3 videos for episodes 3 to 4
+Traceback (most recent call last):
+  File "<lerobot-main>/src/lerobot/scripts/lerobot_record.py", line 508, in record
+    with VideoEncodingManager(dataset):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<lerobot-main>/src/lerobot/datasets/video_utils.py", line 1330, in __exit__
+    self.dataset.finalize()
+  File "<lerobot-main>/src/lerobot/datasets/lerobot_dataset.py", line 582, in finalize
+    self.writer.finalize()
+  File "<lerobot-main>/src/lerobot/datasets/dataset_writer.py", line 702, in finalize
+    self.flush_pending_videos()
+  File "<lerobot-main>/src/lerobot/datasets/dataset_writer.py", line 670, in flush_pending_videos
+    self._batch_save_episode_video(start_ep, end_ep)
+  File "<lerobot-main>/src/lerobot/datasets/dataset_writer.py", line 405, in _batch_save_episode_video
+    chunk_idx = self._meta.episodes[start_episode]["data/chunk_index"]
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/datasets/arrow_dataset.py", line 3161, in __getitem__
+    return self._getitem(key)
+           ^^^^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/datasets/arrow_dataset.py", line 3142, in _getitem
+    pa_subtable = query_table(self._data, key, indices=self._indices)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/datasets/formatting/formatting.py", line 628, in query_table
+    _check_valid_index_key(key, size)
+  File "<env>/lib/python3.12/site-packages/datasets/formatting/formatting.py", line 568, in _check_valid_index_key
+    raise IndexError(f"Invalid key: {key} is out of bounds for size {size}")
+IndexError: Invalid key: 3 is out of bounds for size 3
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<tool>/crashkit/record_crash.py", line 151, in <module>
+    lerobot_record.main()
+  File "<lerobot-main>/src/lerobot/scripts/lerobot_record.py", line 604, in main
+    record()
+  File "<lerobot-main>/src/lerobot/configs/parser.py", line 468, in wrapper_inner
+    response = fn(cfg, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<lerobot-main>/src/lerobot/scripts/lerobot_record.py", line 579, in record
+    dataset.finalize()
+  File "<lerobot-main>/src/lerobot/datasets/lerobot_dataset.py", line 582, in finalize
+    self.writer.finalize()
+  File "<lerobot-main>/src/lerobot/datasets/dataset_writer.py", line 702, in finalize
+    self.flush_pending_videos()
+  File "<lerobot-main>/src/lerobot/datasets/dataset_writer.py", line 670, in flush_pending_videos
+    self._batch_save_episode_video(start_ep, end_ep)
+  File "<lerobot-main>/src/lerobot/datasets/dataset_writer.py", line 405, in _batch_save_episode_video
+    chunk_idx = self._meta.episodes[start_episode]["data/chunk_index"]
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/datasets/arrow_dataset.py", line 3161, in __getitem__
+    return self._getitem(key)
+           ^^^^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/datasets/arrow_dataset.py", line 3142, in _getitem
+    pa_subtable = query_table(self._data, key, indices=self._indices)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<env>/lib/python3.12/site-packages/datasets/formatting/formatting.py", line 628, in query_table
+    _check_valid_index_key(key, size)
+  File "<env>/lib/python3.12/site-packages/datasets/formatting/formatting.py", line 568, in _check_valid_index_key
+    raise IndexError(f"Invalid key: {key} is out of bounds for size {size}")
+IndexError: Invalid key: 3 is out of bounds for size 3
+INFO 2026-11-19 01:52:46 t_writer.py:666 Encoding remaining 2 episodes, from episode 3 to 4
+INFO 2026-11-19 01:52:46 t_writer.py:401 Batch encoding 3 videos for episodes 3 to 4

@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -368,6 +369,84 @@ class LayoutAndScratch(unittest.TestCase):
                        env=fresh_env(src / "x"), check=True, timeout=300)
         self.assertNotEqual(stat_snapshot(src), before)
         self.assertTrue(any(c.name.startswith("torchinductor_") for c in (src / "x").iterdir()))
+
+
+@unittest.skipIf(DEP_ERR is not None, f"needs lerobot + PyAV: {DEP_ERR}")
+class StagedEncoderBoundary(unittest.TestCase):
+    """What reaches LeRobot's encode_video_frames for staged frames: a recorder wraps the real
+    encoder.  info.json codec options never reach it; the checked fields do, and the encode works."""
+
+    VK = "observation.images.cam"
+
+    def setUp(self):
+        import PIL.Image
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        self.root = self.base / "ds"
+        ep = self.root / "images" / self.VK / "episode-000000"
+        ep.mkdir(parents=True)
+        for i in range(4):
+            PIL.Image.fromarray(np.full((48, 64, 3), 40 * i, np.uint8)).save(ep / f"frame-{i:06d}.png")
+        self.side = self.base / "side-file.dat"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def recover(self, vinfo):
+        import lerobot.datasets.video_utils as vu
+
+        feat = {"dtype": "video", "shape": [48, 64, 3], "names": ["height", "width", "channels"]}
+        if vinfo is not None:
+            feat["info"] = vinfo
+        r = lr.Recovery(self.root, self.base / "out", "local/t")
+        self.addCleanup(r.close)
+        r.fps = 30
+        r.features = {self.VK: dict(feat)}
+        r.info = {"chunks_size": 1000, "features": {self.VK: dict(feat)}}
+        r.video_keys = [self.VK]
+        names, why = r.staged_frames(self.VK, 0, 4)
+        self.assertIsNone(why)
+        r.staged = {(self.VK, 0): names}
+        seen = []
+        real = vu.encode_video_frames
+
+        def spy(*a, **k):
+            enc = k["video_encoder"]
+            seen.append((enc.vcodec, enc.g, enc.crf, dict(enc.extra_options), enc.get_codec_options()))
+            return real(*a, **k)
+
+        work = self.base / "work"
+        work.mkdir()
+        with mock.patch.object(vu, "encode_video_frames", spy):
+            r.encode_staged(work)
+        return r, seen
+
+    def test_codec_options_from_info_not_passed(self):
+        vinfo = {"video.codec": "av1", "video.pix_fmt": "yuv420p", "video.g": 2, "video.crf": 30,
+                 "video.extra_options": {"svtav1-params": f"stat-file={self.side}", "x265-params": f"analysis-save={self.side}"},
+                 "video.video_backend": "pyav"}
+        r, seen = self.recover(vinfo)
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(seen[0][3], {})
+        self.assertNotIn(str(self.side), repr(seen[0][4]))
+        self.assertNotIn("x265-params", seen[0][4])
+        self.assertFalse(self.side.exists())
+        self.assertIn("not used from info.json: video.extra_options", r.notes[-1])
+
+    def test_control_checked_fields_reach_encoder_and_encode(self):
+        vinfo = {"video.codec": "av1", "video.pix_fmt": "yuv420p", "video.g": 4, "video.crf": 28, "video.preset": 12}
+        r, seen = self.recover(vinfo)
+        self.assertEqual(seen[0][:4], ("libsvtav1", 4, 28, {}))
+        self.assertEqual(seen[0][4].get("crf"), 28)
+        out = r.video_src[r.staged_files[self.VK][0]]
+        self.assertEqual(len(r.video_pts[r.staged_files[self.VK][0]]), 4)
+        self.assertTrue(out.is_file())
+
+    def test_control_defaults_without_info(self):
+        r, seen = self.recover(None)
+        self.assertEqual(seen[0][0], "libsvtav1")
+        self.assertIn("LeRobot defaults", r.notes[-1])
 
 
 @unittest.skipIf(DEP_ERR is not None, f"needs lerobot + PyAV: {DEP_ERR}")

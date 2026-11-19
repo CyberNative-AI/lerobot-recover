@@ -1,0 +1,1 @@
+{"name": "tmpl11-layout", "recovered_templates": ["data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet", "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4"], "default_templates": true, "decoy_unchanged": true, "crashed_unchanged": true, "result": "PASS"}

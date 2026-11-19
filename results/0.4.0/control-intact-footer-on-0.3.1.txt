@@ -1,0 +1,22 @@
+test_intact_file_cut_to_fewer_groups (test_pqfooter.TestRebuild.test_intact_file_cut_to_fewer_groups) ... ERROR
+
+======================================================================
+ERROR: test_intact_file_cut_to_fewer_groups (test_pqfooter.TestRebuild.test_intact_file_cut_to_fewer_groups)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tests>/test_pqfooter.py", line 108, in test_intact_file_cut_to_fewer_groups
+    new, rows, _ = pqfooter.rebuild(raw, tmpl, max_groups=k)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<tests>/pqfooter.py", line 477, in rebuild
+    pages, stop = scan_pages(data)
+                  ^^^^^^^^^^^^^^^^
+  File "<tests>/pqfooter.py", line 269, in scan_pages
+    if csize < 0 or usize < 0 or body + csize > n:
+                    ^^^^^^^^^
+TypeError: '<' not supported between instances of 'tuple' and 'int'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.799s
+
+FAILED (errors=1)
+rc=1

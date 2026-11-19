@@ -67,16 +67,17 @@ the script in the Python environment that recorded the dataset (it imports
 
 It keeps the episodes in order up to the first one whose data or video is
 incomplete. That can include the episode that was being recorded, if its data
-and video were fully written before the crash: in 4 of our 13 staged crashes
-(one of them with `--video-copy`; see TESTING.md) the result has one more
+and video were fully written before the crash: in 6 of our 13 staged crashes
+(one of them with `--video-copy`, two from staged PNG frames; see TESTING.md) the result has one more
 episode than LeRobot had saved.
 
 - Data rows: LeRobot writes one Parquet row group per episode. Every complete
   row group is kept with its pages copied byte for byte. A row group that the
   crash cut off is dropped.
-- Video: an episode is kept only if every camera's video file holds all of its
-  frames. The video files are copied unchanged. A file is trimmed (remuxed, not
-  re-encoded) only when it holds frames of a dropped episode.
+- Video: an episode is kept only if, for every camera, a video file holds all of
+  its frames or (see the next section) its staged PNG frames are complete. The
+  video files are copied unchanged. A file is trimmed (remuxed, not re-encoded)
+  only when it holds frames of a dropped episode.
 - Episode metadata: rows that can still be read from the cut-off
   `meta/episodes` file are reused as they are (statistics and video
   timestamps). For episodes whose rows were still in LeRobot's memory buffer
@@ -85,6 +86,53 @@ episode than LeRobot had saved.
   so the result is close to the original value but not identical.
 - `images/` and the temporary directories of the interrupted episode are not
   copied. They stay in the original directory.
+
+## Sessions recorded with batch encoding (lerobot#2404)
+
+With `--dataset.video_encoding_batch_size` above 1, LeRobot saves each
+episode's data rows at once but keeps its camera frames as PNG files in
+`images/<camera>/episode-NNNNNN/` until a batch is full, then encodes them. On
+LeRobot 0.7.0 (and `main` at commit 1696946) that encoding step fails on a new
+dataset (`TypeError: 'NoneType' object is not subscriptable` in
+`_batch_save_episode_video`, lerobot#2404), so the session stops at its first
+batch with finished episodes, staged frames and no video. A crash or kill
+before a batch is encoded leaves the same kind of files.
+
+Since 0.4.0 the script encodes those staged frames itself. For each camera, the
+episodes after the last one its video files hold are encoded from
+`images/<camera>/episode-NNNNNN/`, in order, as long as the directory holds
+exactly the episode's frames (`frame-000000.png` up to the episode length minus
+one, nothing missing or extra), each a whole PNG of the camera's size. The first
+episode that does not meet this, and every episode after it, is dropped, as with
+an incomplete video. Each staged directory is opened one directory at a time
+from a handle on the dataset root that the run opens once, and each frame
+through its directory, without following a link: a link anywhere on that path (`images/`, the camera directory, the episode
+directory or a frame) drops the episode. The encoder is LeRobot's own
+`encode_video_frames`, with the settings `info.json` records for that camera, or
+LeRobot's defaults when it records none (the case after #2404, because no episode
+was ever encoded). Only codec name, pixel format, GOP, CRF, preset and
+fast-decode are taken from `info.json`, each only with an expected type and
+range. Free-form codec options (`video.extra_options`) are never passed on,
+because some codec options name files the encoder would read or write; the
+script's output lists any setting it did not use. If you recorded with
+non-default encoder options, the salvaged episodes use the defaults for those.
+Each salvaged episode gets its own video file per camera. These
+frames are re-encoded, so they are as close to the PNGs as LeRobot's own
+encoding would have been, not identical. `--no-staged-frames` turns this off.
+
+Resume the recovered dataset without `--dataset.video_encoding_batch_size`
+until the upstream fix (PR #4359) is in your LeRobot version.
+
+## Changes in 0.4.0
+
+- Encodes the staged frames of batch-encoding sessions (above).
+- Fixes a defect in 0.3.1 (published 2026-11-18): when keeping fewer episodes
+  means shortening a Parquet data file that is otherwise intact (for example, a
+  complete data file followed by a cut-off video), 0.3.1 stops with a TypeError.
+  It does not change the original dataset, but the command fails after it has
+  created `--out` and written the replayed metadata, and possibly earlier data
+  files, into it. That `--out` is an unusable partial output: remove it or choose
+  a new `--out` before you run 0.4.0.
 
 ## Limits
 

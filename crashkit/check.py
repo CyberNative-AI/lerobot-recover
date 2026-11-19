@@ -11,6 +11,10 @@
    - each camera frame equals, pixel for pixel, the same frame decoded from the
      crashed dataset's own mp4 (nothing re-encoded); and it is closer to the mock
      input of its own frame n than to n-1 / n+1 (alignment control)
+   - a frame the crashed dataset holds only as a staged PNG (images/<cam>/episode-N/,
+     lerobot-recover 0.4.0 encodes those) is compared with that PNG: mean abs diff
+     per frame (png_mad_max) and max pixel diff; input_mad_max is the same mean abs
+     diff against the mock input for every frame, the codec's level on any dataset
 4. resume: run lerobot-record --resume=true on the result for 2 more episodes,
    reload, read every frame again, check the appended episodes against their log.
 """
@@ -114,6 +118,7 @@ def check_dataset(root: Path, frames_log: dict, crashed: Path | None, n_eps_expe
     state_key, action_key = "observation.state", "action"
     worst_pix = 0
     align_margin = []
+    input_mad, png_mad, png_pix, png_vs_input = [], [], 0, 0
     eps = meta.episodes
     for e in range(ds.num_episodes):
         row = eps[e]
@@ -144,7 +149,16 @@ def check_dataset(root: Path, frames_log: dict, crashed: Path | None, n_eps_expe
                     break
             for ci, vk in enumerate(cams):
                 img = (item[vk].numpy().transpose(1, 2, 0) * 255.0).round().astype(np.uint8)
-                if crashed is not None and (first_i := ref[vk][1] + i) not in ref[vk][0]:
+                png = crashed / "images" / vk / f"episode-{e:06d}" / f"frame-{i:06d}.png" if crashed is not None else None
+                if crashed is not None and (first_i := ref[vk][1] + i) not in ref[vk][0] and png.is_file():
+                    import PIL.Image
+
+                    src = np.asarray(PIL.Image.open(png).convert("RGB"))
+                    png_mad.append(float(np.abs(img.astype(int) - src.astype(int)).mean()))
+                    png_pix = max(png_pix, int(np.abs(img.astype(int) - src.astype(int)).max()))
+                    hh, ww = src.shape[:2]
+                    png_vs_input = max(png_vs_input, int(np.abs(src.astype(int) - mockdev.image_of(lg["n"], ci, hh, ww).astype(int)).max()))
+                elif crashed is not None and first_i not in ref[vk][0]:
                     res["not_in_crashed_file"] = res.get("not_in_crashed_file", 0) + 1
                 elif crashed is not None:
                     dec, first = ref[vk]
@@ -155,6 +169,7 @@ def check_dataset(root: Path, frames_log: dict, crashed: Path | None, n_eps_expe
                 h, w = img.shape[:2]
                 n = lg["n"]
                 own = np.abs(img.astype(int) - mockdev.image_of(n, ci, h, w).astype(int)).mean()
+                input_mad.append(float(own))
                 nb = [np.abs(img.astype(int) - mockdev.image_of(m, ci, h, w).astype(int)).mean() for m in (n - 1, n + 1) if m >= 0]
                 align_margin.append(min(nb) - own)
                 if not own < min(nb):
@@ -163,6 +178,11 @@ def check_dataset(root: Path, frames_log: dict, crashed: Path | None, n_eps_expe
             break
     res["max_pixel_diff_vs_crashed"] = worst_pix if crashed is not None else None
     res["align_margin_min"] = round(float(min(align_margin)), 2) if align_margin else None
+    res["input_mad_max"] = round(max(input_mad), 4) if input_mad else None
+    if png_mad:
+        res["vs_png"] = {"frames": len(png_mad), "mad_max": round(max(png_mad), 4),
+                         "mad_mean": round(sum(png_mad) / len(png_mad), 4), "max_pixel_diff": png_pix,
+                         "png_vs_mock_input_max_diff": png_vs_input}
     return res
 
 
@@ -185,6 +205,7 @@ def main():
     ap.add_argument("--record", type=Path, required=True)
     ap.add_argument("--record-args", default="")
     ap.add_argument("--recover-args", default="")
+    ap.add_argument("--resume-args", default=None, help="record args for the resume (default: --record-args)")
     a = ap.parse_args()
     a.work = new_work_dir(a.work, a.crashed)
     global np, mockdev
@@ -223,17 +244,21 @@ def main():
         rlog = a.work / "resume-log.jsonl"
         rlog.unlink(missing_ok=True)
         env = dict(os.environ, CRASH_LOG=str(rlog), CRASH_AT="")
-        args = a.record_args.split() + [f"--dataset.root={rec}", "--resume=true", "--dataset.num_episodes=2"]
+        rargs = a.record_args if a.resume_args is None else a.resume_args
+        out["resume_args_differ"] = a.resume_args is not None
+        args = rargs.split() + [f"--dataset.root={rec}", "--resume=true", "--dataset.num_episodes=2"]
         cp = subprocess.run([sys.executable, "-u", str(a.record), *args], capture_output=True, text=True, env=env, timeout=1200)
         (a.work / "resume.txt").write_text(cp.stdout + "\n--- stderr\n" + cp.stderr)
         out["resume_rc"] = cp.returncode
         rframes, rsaved, _ = read_log(rlog)
         merged = {e: v for e, v in frames.items() if e < k}
         merged.update(rframes)
-        after = check_dataset(rec, merged, None, k + 2)
+        if cp.returncode != 0:  # the reread below would only report the same failure less clearly
+            after = {"bad": [f"resume exited {cp.returncode}"],
+                     "resume_error": (cp.stderr.strip().splitlines() or ["?"])[-1][:300]}
+        else:
+            after = check_dataset(rec, merged, None, k + 2)
         out["after_resume"] = after
-        if cp.returncode != 0:
-            after["bad"].append(f"resume exited {cp.returncode}")
         if sorted(rsaved) != [k, k + 1]:
             after["bad"].append(f"resume saved episodes {sorted(rsaved)}, expected {[k, k + 1]}")
         out["result"] = "PASS" if not kept["bad"] and not after["bad"] else "FAIL"

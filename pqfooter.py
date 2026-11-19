@@ -264,8 +264,9 @@ def scan_pages(data: bytes, start: int = 4) -> tuple[list[dict], int]:
         ptype = fget(hdr, 1)
         usize = fget(hdr, 2)
         csize = fget(hdr, 3)
-        if ptype not in (PAGE_DATA, PAGE_INDEX, PAGE_DICT, PAGE_DATA_V2) or csize is None or usize is None:
-            break
+        if (ptype not in (PAGE_DATA, PAGE_INDEX, PAGE_DICT, PAGE_DATA_V2)
+                or not isinstance(csize, int) or not isinstance(usize, int)):
+            break  # not a page header (e.g. footer bytes)
         if csize < 0 or usize < 0 or body + csize > n:
             break  # page cut off by the crash
         page = {"offset": p, "hdr_len": body - p, "type": ptype, "usize": usize, "csize": csize, "body": body}
@@ -473,6 +474,9 @@ def rebuild(data: bytes, template_fmd: list, max_groups: int | None = None) -> t
     its schema, key-value metadata, version and created_by are reused."""
     if data[:4] != MAGIC:
         raise FooterError("file does not start with PAR1")
+    if read_footer(data) is not None:
+        # an intact file being cut to fewer row groups: scan the pages only, not the old footer
+        data = data[: len(data) - 8 - struct.unpack("<I", data[-8:-4])[0]]
     leaves = schema_leaves(template_fmd)
     pages, stop = scan_pages(data)
     if not pages:
