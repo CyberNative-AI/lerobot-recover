@@ -1,0 +1,140 @@
+# test_local_check.py: the Hub-fallback tests on three LeRobot versions, 2026-12-24.
+# "previous test" = the test before this change (it read lerobot_dataset.get_safe_version).
+# "restore removed" = the changed test, with lerobot_recover.py's step that puts the Hub functions back removed. It must fail.
+
+== LeRobot 0.7.1, previous test
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1112.96 examples/s]
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1321.71 examples/s]
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+EWARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+.WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+.
+======================================================================
+ERROR: test_hub_fallbacks_restored_after_check (test_local_check.LocalOnlyCheck.test_hub_fallbacks_restored_after_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tool>/test_local_check.py", line 173, in test_hub_fallbacks_restored_after_check
+    orig = lds.get_safe_version
+           ^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'lerobot.datasets.lerobot_dataset' has no attribute 'get_safe_version'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.209s
+
+FAILED (errors=1)
+
+== LeRobot 0.7.1, restore removed
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1467.46 examples/s]
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1562.12 examples/s]
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+FWARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+.WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+WARNING:lerobot.utils.import_utils:TorchCodec could not load the FFmpeg libraries.
+'torchcodec' is installed but cannot decode videos (see the error above). Falling back to 'pyav' as a default decoder.
+.
+======================================================================
+FAIL: test_hub_fallbacks_restored_after_check (test_local_check.LocalOnlyCheck.test_hub_fallbacks_restored_after_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tool>/test_local_check.py", line 178, in test_hub_fallbacks_restored_after_check
+    self.assertIs(lds.snapshot_download, orig)
+AssertionError: <function no_hub.<locals>.refuse at 0x7eabf774d260> is not <function snapshot_download at 0x7eabf828d120>
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.228s
+
+FAILED (failures=1)
+
+== LeRobot 0.7.0, previous test
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1359.76 examples/s]
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1486.29 examples/s]
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.344s
+
+OK
+
+== LeRobot 0.7.0, restore removed
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1077.23 examples/s]
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 992.55 examples/s]
+F..
+======================================================================
+FAIL: test_hub_fallbacks_restored_after_check (test_local_check.LocalOnlyCheck.test_hub_fallbacks_restored_after_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tool>/test_local_check.py", line 178, in test_hub_fallbacks_restored_after_check
+    self.assertIs(lds.snapshot_download, orig)
+AssertionError: <function no_hub.<locals>.refuse at 0x7c706f902520> is not <function snapshot_download at 0x7c7070563e20>
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.234s
+
+FAILED (failures=1)
+
+== LeRobot main-1696946, previous test
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1321.12 examples/s]
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1381.89 examples/s]
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.436s
+
+OK
+
+== LeRobot main-1696946, restore removed
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 994.81 examples/s]
+
+Map:   0%|          | 0/5 [00:00<?, ? examples/s]
+Map: 100%|██████████| 5/5 [00:00<00:00, 1445.91 examples/s]
+F..
+======================================================================
+FAIL: test_hub_fallbacks_restored_after_check (test_local_check.LocalOnlyCheck.test_hub_fallbacks_restored_after_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tool>/test_local_check.py", line 178, in test_hub_fallbacks_restored_after_check
+    self.assertIs(lds.snapshot_download, orig)
+AssertionError: <function no_hub.<locals>.refuse at 0x7995bbf37380> is not <function snapshot_download at 0x7995bc3d0540>
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.236s
+
+FAILED (failures=1)

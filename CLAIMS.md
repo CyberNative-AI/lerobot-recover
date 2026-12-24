@@ -60,7 +60,7 @@ Every number and behaviour claim in README.md, TESTING.md and the `lerobot_recov
 | move5: first 84 packets matched; 6 kept (5 saved + the one being saved) | TESTING defect section | note line in `R/*/move5-recover.txt` |
 | move5 frames not in the cut-off file and not compared: 96 of 180 on 0.7.0 and 96 of 180 on `main` | TESTING | `kept.not_in_crashed_file` / `kept.frames` of move5 in 070 and main |
 | move5 runner fails before recovery without exactly one temporary mp4 | TESTING | `test_guards.KitScratch.test_move5_runner_stops_without_exactly_one_copy` + control (control on 0.3.0 fails it) |
-| 56 unit tests on each version, none skipped (0.3.1); 78 in 0.4.0; 88 in this tree (the encoder-close kit added 10 to `test_guards.py`) | TESTING | `R/unit-tests-lerobot-0.7.0.txt`, `R/unit-tests-lerobot-main-1696946.txt`; 0.4.0: `R/0.4.0/unit-final-070.txt`, `R/0.4.0/unit-final-main.txt`; this tree: `R/0.4.0/encoder-close/unit-070.txt`, `R/0.4.0/encoder-close/unit-main.txt` |
+| 56 unit tests on each version, none skipped (0.3.1); 78 in 0.4.0; 88 in this tree (the encoder-close kit added 10 to `test_guards.py`) | TESTING | `R/unit-tests-lerobot-0.7.0.txt`, `R/unit-tests-lerobot-main-1696946.txt`; 0.4.0: `R/0.4.0/unit-final-070.txt`, `R/0.4.0/unit-final-main.txt`; encoder-close tree: `R/0.4.0/encoder-close/unit-070.txt`, `R/0.4.0/encoder-close/unit-main.txt`; this tree: `R/0.4.0/lerobot-0.7.1/unit-lerobot-*.txt` |
 | 0.4.0 rerun: 15 of 15 pass per version, same kept counts except afterdata4/10 (+1); margin 2.58; resume rc 0 with 2; salvaged afterdata frames vs PNG 3.85/3.83 (0.7.0), 3.80/3.66 (main), single pixel up to 117 (0.7.0) and 121 (main); LeRobot's own ref 4.66 (both); move5 87 of 160 and 89 of 166 not compared | TESTING | `R/0.4.0/fix14-*/results.jsonl`: `result`, `kept`, `kept.vs_png`, `kept.input_mad_max` of ref, `kept.not_in_crashed_file`, `kept.frames` of move5; encoder settings in `R/0.4.0/fix14-*/afterdata10-recover.txt` |
 | Controls: the 56 tests give 3 failures on 0.3.0 (the 3 new tests) and 15 failures + 3 errors on 0.2.0 | TESTING | `R/control-new-tests-on-0.3.0.txt`, `R/control-new-tests-on-0.2.0.txt` |
 | No robot arm, no network in the test container, nothing written to the Hub | TESTING | contained `agent-run --agent shell` (no network); `--dataset.push_to_hub=false` in ARGS |
@@ -113,3 +113,20 @@ Every number and behaviour claim in README.md, TESTING.md and the `lerobot_recov
 | Trapped episode from PNGs: mean abs diff 4.10 and single pixel 101 (c1close0, both versions); 4.12 and 113 (c1close6, 0.7.0), 3.68 and 108 (c1close6, `main`); PNGs equal to the mock input | TESTING | `kept.vs_png.mad_max`, `max_pixel_diff`, `png_vs_mock_input_max_diff` of c1close6, c1close0 in both `E/results.jsonl` |
 | With streaming, `-leftovers.txt` lists the trapped episode's temporary MP4s (one per camera, with size) in `tmpXXXXXXXX/` inside the dataset in all 8 runs; not decoded or checked for frame completeness; 0.4.0 does not use them | TESTING "What this does not cover" | `E/s*-leftovers.txt`; `kept.episodes` 6 with `logged_eps` 7 in s1close6, s2close6 |
 | Not tested: macOS and libdispatch, the worker hook under `spawn` or `forkserver`, a trap at a later close (second camera, `finalize`), a power cut at the same time | TESTING, README Limits | no Mac available; only `encoder_close:E` at the first close was staged, under `fork` |
+
+## LeRobot 0.7.1
+
+`N/` is `R/0.4.0/lerobot-0.7.1/`. The tool tested is 0.4.0 unchanged.
+
+| claim | where | source |
+|---|---|---|
+| Tested on 0.7.1: 13 staged crashes, ref and tmpl11 pass; same kept episode counts as the 0.4.0 rerun on 0.7.0 | README Limits, TESTING | 15 `result: PASS` rows in `N/results.jsonl`, `N/tmpl11-layout.json`; `kept.episodes` equal to `R/0.4.0/fix14-lerobot-0.7.0/results.jsonl` for every name |
+| Max pixel diff 0, minimum alignment margin 2.58, resume rc 0 with 2 appended | TESTING | `kept`, `after_resume`, `resume_rc` in `N/results.jsonl` |
+| move5: 84 of 156 recovered frames not compared | TESTING | `kept.not_in_crashed_file` / `kept.frames` of move5 in `N/results.jsonl` |
+| Frames from staged PNGs: 3.61 and 121 (afterdata4), 4.00 and 131 (afterdata10) | TESTING | `kept.vs_png.mad_max`, `max_pixel_diff` in `N/results.jsonl` |
+| Plain 0.7.1 fails to load and to resume all 13: `OfflineModeIsEnabled` 8, `ArrowInvalid` 4, `JSONDecodeError` 1 | TESTING | `plain.load`, `plain.resume` in `N/results.jsonl` |
+| `dataset_writer.py` identical in 0.7.0 and 0.7.1; `dataset_metadata.py`, `io_utils.py`, `lerobot_record.py`, `video_utils.py` not | README Limits, TESTING | `N/upstream-vs-0.7.0.txt` |
+| Fresh install of `lerobot==0.7.1` with CPU torch | TESTING | `N/pip-freeze.txt` |
+| 88 tests pass on 0.7.1, 0.7.0 and `main` 1696946, none skipped | TESTING | `N/unit-lerobot-*.txt` |
+| The changed test fails on all three versions when the restore step is removed; the previous test errors on 0.7.1 and passes on the other two | TESTING | `N/control-hub-restore.txt` |
+| Batch encoding, encoder close and `--recompute` were not run on 0.7.1 | README Limits, TESTING | no result file for them in `N/` |

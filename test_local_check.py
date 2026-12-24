@@ -170,12 +170,12 @@ class LocalOnlyCheck(unittest.TestCase):
         self.fallback_case("fb-data", lambda d: [f.unlink() for f in d.glob("data/chunk-*/file-*.parquet")])
 
     def test_hub_fallbacks_restored_after_check(self):
-        orig = lds.get_safe_version
+        orig = lds.snapshot_download
         d = self.copy("restore")
         shutil.rmtree(d / "meta/episodes")
         with self.assertRaises(lr.LocalCheckError):
             lr.load_local(d, "local/tiny")
-        self.assertIs(lds.get_safe_version, orig)
+        self.assertIs(lds.snapshot_download, orig)
 
 
 @unittest.skipIf(DEP_ERR is not None, f"needs lerobot + PyAV: {DEP_ERR}")

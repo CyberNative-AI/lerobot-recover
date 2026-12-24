@@ -1,0 +1,6 @@
+# LeRobot source files in the installed 0.7.0 and 0.7.1 wheels. sha256 of each file, 2026-12-24.
+datasets/dataset_writer.py 0.7.0=9151b19d3bd30b343b6917563b3c728d50cd629c9dbd4caf87c1becdc5824f8d 0.7.1=9151b19d3bd30b343b6917563b3c728d50cd629c9dbd4caf87c1becdc5824f8d identical=yes
+datasets/dataset_metadata.py 0.7.0=442780d582a0a8656ec3a6295b5930953ef6a16b06ed24f848ab64f083fce663 0.7.1=524ccf5d8b5909bd3f2165e7e3d571a7e71d4b88c4a5cfb6b2cc520839f735ab identical=no
+datasets/io_utils.py 0.7.0=5179ceeb98cc9a1e5859fbcd4fc36e28cd9573a5a9aba26122fb1a86f2b59272 0.7.1=c7f84caa2aed30d2b4df4a30a22627947aa546f7e0159166e1eead39389a6e32 identical=no
+scripts/lerobot_record.py 0.7.0=e90189ab6be29fa72411a164661e6674ef492e6fa355e63bd88e17e99e3dc798 0.7.1=b7da969aba1f849f29b9fc95c2d40af6aa53f95193b2320d10f454f9b7592df1 identical=no
+datasets/video_utils.py 0.7.0=3cc82564b256a5a6403ca9e7a43a4dcf7c15fde322b8d30cb01de5219cf6f071 0.7.1=295b2eb2d71fbb6529cb7a90930e5a9bbafdd35564199f964b392c0b7a202062 identical=no

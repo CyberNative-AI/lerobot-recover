@@ -136,9 +136,12 @@ until the upstream fix (PR #4359) is in your LeRobot version.
 
 ## Limits
 
-- Tested on LeRobot 0.7.0 and on `main` at commit 1696946, dataset format
-  v3.0, Linux. At that commit the writer, metadata and `lerobot-record` code is
-  identical to 0.7.0 (see TESTING.md).
+- Tested on LeRobot 0.7.0, 0.7.1 and `main` at commit 1696946, dataset format
+  v3.0, Linux. On 0.7.1 we ran the 13 staged crashes, the uncrashed control, the
+  path-template case and the test suite. We did not run the batch-encoding and
+  encoder-close cases on 0.7.1. At commit 1696946 the writer, metadata and
+  `lerobot-record` code is identical to 0.7.0. In 0.7.1 the data writer is
+  identical, but the metadata and `lerobot-record` code changed (see TESTING.md).
 - The crashes were simulated by a SIGKILL of the process, and by a SIGTRAP
   sent right after a video encoder returns, a Linux approximation of the macOS
   SVT-AV1 crash of lerobot#5308 that was not run on a Mac (see TESTING.md).
