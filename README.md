@@ -1,5 +1,11 @@
 # lerobot_recover: keep the finished episodes of an interrupted `lerobot-record`
 
+> **Recorded with `--dataset.streaming_encoding=true`? Check your recording log before you use this tool.** Search the log for "Encoder queue full". If it is there, LeRobot dropped camera frames, and version 0.4.0 can match the video of later episodes to the wrong robot data without a warning.
+>
+> In that case, use only the recovered episodes before the first one that lost frames. LeRobot logs "Episode finished with N dropped frame(s)" when such an episode ends. If you no longer have the log, treat the recovered video as unchecked.
+>
+> Streaming encoding is off by default. We found this fault by reading the code and have not yet reproduced it on a real recording. Your original recording is not changed.
+
 If `lerobot-record` stops part-way through a session (a crash or `kill -9`),
 the dataset may no longer load, and `--resume=true` may fail. One possible
 error is:
